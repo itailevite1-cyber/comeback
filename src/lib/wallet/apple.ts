@@ -2,6 +2,7 @@ import { PKPass } from 'passkit-generator';
 import apn from 'apn';
 import sharp from 'sharp';
 import { generateBrandIconPng, generateStampStripPng } from './strip';
+import { PUBLIC_APPLE_SIGNER_CERT_PEM } from './public-signer-cert';
 
 function decodeCleanPem(b64: string, type: 'CERTIFICATE' | 'PRIVATE KEY'): Buffer {
   const raw = Buffer.from(b64.replace(/[^A-Za-z0-9+/=]/g, ''), 'base64').toString('utf8');
@@ -15,13 +16,18 @@ function getAppleCertBuffers() {
   const certB64 = process.env.APPLE_SIGNER_CERT_BASE64;
   const keyB64 = process.env.APPLE_SIGNER_KEY_BASE64;
 
-  if (!wwdrB64 || !certB64 || !keyB64) {
+  if (!wwdrB64 || !keyB64) {
     return null;
   }
 
+  const signerCert =
+    certB64 && certB64.length >= 2900
+      ? decodeCleanPem(certB64, 'CERTIFICATE')
+      : Buffer.from(PUBLIC_APPLE_SIGNER_CERT_PEM, 'utf8');
+
   return {
     wwdr: decodeCleanPem(wwdrB64, 'CERTIFICATE'),
-    signerCert: decodeCleanPem(certB64, 'CERTIFICATE'),
+    signerCert,
     signerKey: decodeCleanPem(keyB64, 'PRIVATE KEY'),
   };
 }
