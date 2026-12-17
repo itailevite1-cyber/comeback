@@ -386,7 +386,16 @@ export default function LandingPage() {
             <ShieldCheck className="h-4 w-4 text-amber-400" />
             <span>© 2026 ComeBack Digital Loyalty. כל הזכויות שמורות.</span>
           </div>
-          <div className="flex gap-5">
+          <div className="flex flex-wrap justify-center gap-5">
+            <Link href="/privacy" className="hover:text-slate-300">
+              מדיניות פרטיות
+            </Link>
+            <Link href="/terms" className="hover:text-slate-300">
+              תנאי שימוש
+            </Link>
+            <Link href="/accessibility" className="hover:text-slate-300">
+              הצהרת נגישות
+            </Link>
             <Link href="/login" className="hover:text-slate-300">
               כניסת עסקים
             </Link>

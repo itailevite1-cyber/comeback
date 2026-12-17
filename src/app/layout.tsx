@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Heebo } from "next/font/google";
 import "./globals.css";
+import { ComplianceWidgets } from "@/components/ComplianceWidgets";
 
 const heebo = Heebo({
   subsets: ["hebrew", "latin"],
@@ -23,6 +24,7 @@ export default function RootLayout({
     <html lang="he" dir="rtl" className={`${heebo.variable} scroll-smooth`}>
       <body className="min-h-screen bg-[#0B0D12] text-slate-100 font-sans antialiased selection:bg-amber-400/30 selection:text-amber-200">
         {children}
+        <ComplianceWidgets />
       </body>
     </html>
   );
