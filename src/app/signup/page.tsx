@@ -10,6 +10,7 @@ export default function BusinessSignupPage() {
   const [password, setPassword] = useState("");
   const [rewardTitle, setRewardTitle] = useState("קפה חינם לאחר 10 חותמות");
   const [targetCount, setTargetCount] = useState(10);
+  const [itemPrice, setItemPrice] = useState(18);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -27,6 +28,7 @@ export default function BusinessSignupPage() {
           password,
           rewardTitle,
           targetCount,
+          itemPrice,
         }),
       });
       const data = await res.json();
@@ -142,6 +144,25 @@ export default function BusinessSignupPage() {
                 className="w-full rounded-xl border border-white/10 bg-[#0B0D12] px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+              כמה עולה מוצר/שירות ממוצע בכרטיסייה (בש&quot;ח)?
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={5000}
+              required
+              value={itemPrice}
+              onChange={(e) => setItemPrice(Number(e.target.value))}
+              placeholder="לדוגמה: 16 לקפה, 80 לתספורת, 35 לבירה"
+              className="w-full rounded-xl border border-white/10 bg-[#0B0D12] px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+            />
+            <p className="mt-1 text-[11px] text-slate-500">
+              ישמש לחישוב אוטומטי בדשבורד של ההכנסה שהרווחתם בזכות המערכת.
+            </p>
           </div>
 
           <div className="flex items-start gap-2.5 rounded-2xl border border-amber-400/20 bg-amber-400/5 p-3.5 text-xs text-amber-200/90">

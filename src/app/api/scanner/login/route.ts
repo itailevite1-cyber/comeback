@@ -31,6 +31,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'קוד עסק (4 ספרות) שגוי.' }, { status: 404 });
     }
 
+    if (business.status === 'PENDING') {
+      return NextResponse.json(
+        { error: 'החשבון עדיין ממתין לאישור מנהל המערכת.' },
+        { status: 403 }
+      );
+    }
+
+    if (business.status === 'SUSPENDED') {
+      return NextResponse.json(
+        { error: 'המנוי של העסק מוקפא — יש להסדיר תשלום להמשך פעילות.' },
+        { status: 403 }
+      );
+    }
+
     const normalizedInput = normalizePhoneOrEmail(phone);
     const matchedStaff = business.staffUsers.find(
       (s) => normalizePhoneOrEmail(s.emailOrPhone) === normalizedInput

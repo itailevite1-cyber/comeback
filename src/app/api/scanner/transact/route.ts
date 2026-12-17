@@ -30,11 +30,25 @@ export async function POST(req: Request) {
 
     const pass = await prisma.walletPass.findUnique({
       where: { serialNumber },
-      include: { program: true },
+      include: { program: true, business: true },
     });
 
     if (!pass || pass.businessId !== session.businessId) {
       return NextResponse.json({ error: 'כרטיס לא תקין או לא שייך לעסק.' }, { status: 403 });
+    }
+
+    if (pass.business.status === 'PENDING') {
+      return NextResponse.json(
+        { error: 'החשבון עדיין ממתין לאישור מנהל המערכת.' },
+        { status: 403 }
+      );
+    }
+
+    if (pass.business.status === 'SUSPENDED') {
+      return NextResponse.json(
+        { error: 'המנוי של העסק מוקפא — לא ניתן לבצע ניקובים.' },
+        { status: 403 }
+      );
     }
 
     // Cooldown guard for EARN

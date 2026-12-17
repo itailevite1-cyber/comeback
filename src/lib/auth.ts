@@ -26,6 +26,30 @@ export function verifySecret(plain: string, stored: string): boolean {
   return crypto.timingSafeEqual(derived, storedBuf);
 }
 
+export function encryptForAdmin(plain: string): string {
+  const key = crypto.createHash('sha256').update(SECRET).digest();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `${iv.toString('hex')}:${tag.toString('hex')}:${encrypted.toString('hex')}`;
+}
+
+export function decryptForAdmin(stored: string | null | undefined): string | null {
+  if (!stored) return null;
+  try {
+    const [ivHex, tagHex, dataHex] = stored.split(':');
+    if (!ivHex || !tagHex || !dataHex) return null;
+    const key = crypto.createHash('sha256').update(SECRET).digest();
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivHex, 'hex'));
+    decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
+    const dec = Buffer.concat([decipher.update(Buffer.from(dataHex, 'hex')), decipher.final()]);
+    return dec.toString('utf8');
+  } catch {
+    return null;
+  }
+}
+
 export function signSession(payload: Omit<SessionPayload, 'exp'>): string {
   const full: SessionPayload = {
     ...payload,

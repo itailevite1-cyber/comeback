@@ -60,6 +60,14 @@ export async function POST(
       return NextResponse.json({ error: 'מועדון לא נמצא.' }, { status: 404 });
     }
 
+    if (business.status === 'PENDING') {
+      return NextResponse.json({ error: 'המועדון ממתין לאישור מנהל המערכת.' }, { status: 403 });
+    }
+
+    if (business.status === 'SUSPENDED') {
+      return NextResponse.json({ error: 'מועדון זה מושהה זמנית.' }, { status: 403 });
+    }
+
     const program = business.programs[0];
 
     const customer = await prisma.customer.upsert({

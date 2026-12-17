@@ -5,6 +5,7 @@ import { getCycleReward } from "@/lib/program-helpers";
 import { WalletButtons } from "@/components/WalletButtons";
 import { StampGlyph } from "@/components/StampIconDisplay";
 import { CardAutoRefresh } from "@/components/CardAutoRefresh";
+import { GoogleReviewBonus } from "@/components/GoogleReviewBonus";
 import { Gift } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -111,6 +112,15 @@ export default async function CustomerCardPage({
 
         {/* Add to Apple / Google Wallet */}
         <WalletButtons serialNumber={pass.serialNumber} />
+
+        {/* One-time Google Review Bonus */}
+        {pass.business.googleReviewUrl && !pass.reviewBonusClaimed && (
+          <GoogleReviewBonus
+            serialNumber={pass.serialNumber}
+            reviewUrl={pass.business.googleReviewUrl}
+            alreadyClaimed={pass.reviewBonusClaimed}
+          />
+        )}
       </div>
     </div>
   );

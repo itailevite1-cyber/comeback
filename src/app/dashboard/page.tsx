@@ -9,8 +9,10 @@ import {
   Copy,
   Gift,
   LogOut,
+  MapPin,
   Palette,
   Plus,
+  Printer,
   QrCode,
   Send,
   Shield,
@@ -79,6 +81,11 @@ interface BusinessData {
   slug: string;
   scannerPin?: string | null;
   status: string;
+  address?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  geofenceMessage?: string | null;
+  googleReviewUrl?: string | null;
   programs: {
     id: string;
     name: string;
@@ -112,6 +119,26 @@ export default function DashboardPage() {
   const [staffName, setStaffName] = useState("");
   const [staffPhone, setStaffPhone] = useState("");
 
+  // Poster headline
+  const [posterHeadline, setPosterHeadline] = useState("רוצה לקבל מאיתנו מתנה? 🎁");
+
+  // Revenue & Geofencing
+  const [revenueStats, setRevenueStats] = useState({
+    itemPrice: 0,
+    totalEarnedStamps: 0,
+    repeatEarnedStamps: 0,
+    estimatedRevenue: 0,
+    repeatRevenue: 0,
+  });
+  const [itemPriceInput, setItemPriceInput] = useState(0);
+  const [geoAddress, setGeoAddress] = useState("");
+  const [geoLat, setGeoLat] = useState("");
+  const [geoLng, setGeoLng] = useState("");
+  const [geoMessage, setGeoMessage] = useState("");
+  const [geoFeedback, setGeoFeedback] = useState<string | null>(null);
+  const [googleReviewUrl, setGoogleReviewUrl] = useState("");
+  const [reviewFeedback, setReviewFeedback] = useState<string | null>(null);
+
   // Logo & Reward Cycles state
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [tiers, setTiers] = useState<{ targetCount: number; rewardTitle: string }[]>([]);
@@ -126,6 +153,19 @@ export default function DashboardPage() {
     }
     const data = await res.json();
     setBusiness(data.business);
+    if (data.revenueStats) {
+      setRevenueStats(data.revenueStats);
+      setItemPriceInput(data.revenueStats.itemPrice || 0);
+    }
+    if (data.business) {
+      setGeoAddress(data.business.address || "");
+      setGeoLat(data.business.latitude != null ? String(data.business.latitude) : "");
+      setGeoLng(data.business.longitude != null ? String(data.business.longitude) : "");
+      setGeoMessage(
+        data.business.geofenceMessage || `${data.business.name} ממש קרוב אליך! היכנס לצבור ניקוב`
+      );
+      setGoogleReviewUrl(data.business.googleReviewUrl || "");
+    }
     const prog = data.business?.programs?.[0];
     if (prog) {
       if (Array.isArray(prog.rewardTiers) && prog.rewardTiers.length > 0) {
@@ -270,6 +310,104 @@ export default function DashboardPage() {
     window.location.href = "/";
   };
 
+  const handleSaveItemPrice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await fetch("/api/dashboard/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ itemPrice: itemPriceInput }),
+    });
+    await loadDashboard();
+  };
+
+  const handleSaveGeofence = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setGeoFeedback(null);
+    const res = await fetch("/api/dashboard/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        address: geoAddress,
+        latitude: geoLat || null,
+        longitude: geoLng || null,
+        geofenceMessage: geoMessage,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setGeoFeedback(
+        data.latitude
+          ? `נשמר בהצלחה! (${Number(data.latitude).toFixed(4)}, ${Number(data.longitude).toFixed(4)})`
+          : "הכתובת נשמרה (ניתן להשתמש בכפתור המיקום הנוכחי לדיוק מרבי)."
+      );
+      await loadDashboard();
+    }
+  };
+
+  const handleUseCurrentLocation = () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((pos) => {
+      setGeoLat(String(pos.coords.latitude));
+      setGeoLng(String(pos.coords.longitude));
+      setGeoFeedback("הקואורדינטות נקלטו מהמכשיר — לחץ שמור!");
+    });
+  };
+
+  const handleSaveReviewUrl = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setReviewFeedback(null);
+    const res = await fetch("/api/dashboard/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ googleReviewUrl }),
+    });
+    if (res.ok) {
+      setReviewFeedback(
+        googleReviewUrl.trim()
+          ? "קישור הביקורות נשמר! כפתור הבונוס מוצג עכשיו בכרטיסי הלקוחות."
+          : "קישור הביקורות הוסר."
+      );
+      await loadDashboard();
+    }
+  };
+
+  const handlePrintPoster = () => {
+    if (!business || !qrDataUrl) return;
+    const prog = business.programs[0];
+    const win = window.open("", "_blank", "width=700,height=900");
+    if (!win) return;
+    win.document.write(`
+      <!DOCTYPE html>
+      <html lang="he" dir="rtl">
+      <head>
+        <meta charset="utf-8" />
+        <title>פוסטר QR - ${business.name}</title>
+        <style>
+          body { font-family: Arial, sans-serif; margin: 0; padding: 48px; text-align: center; color: #111827; background: #fff; }
+          .box { border: 4px solid #111827; border-radius: 32px; padding: 48px 32px; max-width: 520px; margin: 0 auto; }
+          h1 { font-size: 36px; margin: 0 0 8px; }
+          .sub { font-size: 20px; color: #4b5563; margin-bottom: 24px; }
+          .reward { display: inline-block; background: #fef3c7; color: #92400e; padding: 10px 22px; border-radius: 999px; font-weight: bold; font-size: 18px; margin-bottom: 28px; }
+          img { width: 280px; height: 280px; }
+          .foot { margin-top: 24px; font-size: 15px; color: #6b7280; }
+        </style>
+      </head>
+      <body>
+        <div class="box">
+          <div style="background:#111827;color:#fbbf24;font-size:26px;font-weight:900;padding:14px 20px;border-radius:18px;margin-bottom:20px;">${posterHeadline}</div>
+          <h1>${business.name}</h1>
+          <div class="sub">סרקו והצטרפו לכרטיסיית הניקובים הדיגיטלית שלנו!</div>
+          <div class="reward">${prog?.rewardTitle || ""} (${prog?.targetCount || 10} ניקובים)</div>
+          <div><img src="${qrDataUrl}" alt="QR" /></div>
+          <div class="foot">בלי להוריד אפליקציה · נשמר ב-Apple Wallet וב-Google Wallet</div>
+        </div>
+        <script>window.onload = () => { window.print(); };</script>
+      </body>
+      </html>
+    `);
+    win.document.close();
+  };
+
   if (loading || !business) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#0B0D12] text-slate-400">
@@ -320,6 +458,41 @@ export default function DashboardPage() {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
+        {/* Subscription Status Banner */}
+        {business.status === "PENDING" && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-400/40 bg-orange-400/15 px-5 py-4 text-xs text-orange-100">
+            <span>
+              <strong>ממתין לאישור מנהל המערכת:</strong> ניתן לעצב את הכרטיס ולהגדיר מתנות כבר
+              עכשיו, אך צירוף לקוחות וניקובים בסורק ייפתחו מיד לאחר אישור המנהל.
+            </span>
+            <span className="rounded-full bg-orange-400/25 px-3 py-1 font-bold text-orange-200">
+              ממתין לאישור
+            </span>
+          </div>
+        )}
+        {business.status === "TRIAL" && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-5 py-3 text-xs text-amber-200">
+            <span>
+              <strong>תקופת ניסיון (TRIAL):</strong> המועדון שלכם פעיל! להסדרת מנוי חודשי קבוע
+              פנו אלינו בוואטסאפ.
+            </span>
+            <span className="rounded-full bg-amber-400/20 px-3 py-1 font-bold text-amber-300">
+              TRIAL
+            </span>
+          </div>
+        )}
+        {business.status === "SUSPENDED" && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/40 bg-red-500/15 px-5 py-3 text-xs text-red-200">
+            <span>
+              <strong>המנוי מוקפא (SUSPENDED):</strong> לא ניתן לבצע ניקובים או לצרף לקוחות חדשים
+              עד להסדרת התשלום.
+            </span>
+            <span className="rounded-full bg-red-500/30 px-3 py-1 font-bold text-red-200">
+              SUSPENDED
+            </span>
+          </div>
+        )}
+
         {/* Metrics + QR Poster */}
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2">
@@ -331,6 +504,46 @@ export default function DashboardPage() {
               <div className="text-xs text-slate-400">סך ניקובים ומימושים</div>
               <div className="mt-2 text-4xl font-black text-amber-300">
                 {business._count.transactions}
+              </div>
+            </div>
+            <div className="rounded-3xl border border-emerald-400/30 bg-gradient-to-br from-emerald-500/15 to-[#12151D] p-6 sm:col-span-2">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div className="text-xs font-semibold text-emerald-300">
+                    הכנסה משוערת בזכות המערכת
+                  </div>
+                  <div className="mt-1 text-4xl font-black text-white">
+                    {revenueStats.estimatedRevenue.toLocaleString("he-IL")} ₪
+                  </div>
+                  <div className="mt-1 text-xs text-slate-300">
+                    מתוכם מביקורים חוזרים (ניקוב 2+):{" "}
+                    <strong className="text-emerald-300">
+                      {revenueStats.repeatRevenue.toLocaleString("he-IL")} ₪
+                    </strong>{" "}
+                    ({revenueStats.repeatEarnedStamps} ניקובים חוזרים)
+                  </div>
+                </div>
+
+                <form onSubmit={handleSaveItemPrice} className="flex items-end gap-2">
+                  <div>
+                    <label className="mb-1 block text-[11px] text-slate-400">
+                      מחיר מוצר (₪)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={itemPriceInput}
+                      onChange={(e) => setItemPriceInput(Number(e.target.value))}
+                      className="w-20 rounded-xl border border-white/15 bg-[#0B0D12] px-2.5 py-1.5 text-center text-sm font-bold text-white"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="cursor-pointer rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-400"
+                  >
+                    עדכן
+                  </button>
+                </form>
               </div>
             </div>
             <div className="rounded-3xl border border-white/10 bg-[#12151D] p-6 sm:col-span-2">
@@ -368,6 +581,41 @@ export default function DashboardPage() {
               >
                 צפה בדף הלקוח
               </Link>
+            </div>
+            <button
+              type="button"
+              onClick={handlePrintPoster}
+              className="mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-bold text-white hover:bg-white/10"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              הדפס פוסטר QR לדלפק
+            </button>
+
+            <div className="mt-3 w-full space-y-2 border-t border-white/10 pt-3 text-right">
+              <div className="text-[11px] font-bold text-slate-300">כותרת מושכת בפוסטר:</div>
+              <input
+                type="text"
+                value={posterHeadline}
+                onChange={(e) => setPosterHeadline(e.target.value)}
+                placeholder="כתבו כותרת לפוסטר..."
+                className="w-full rounded-xl border border-white/10 bg-[#0B0D12] px-3 py-1.5 text-xs text-white"
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  "רוצה לקבל מאיתנו מתנה? 🎁",
+                  "הקפה הבא עלינו! ☕",
+                  "סרוק והצטרף למועדון ⭐",
+                ].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setPosterHeadline(preset)}
+                    className="cursor-pointer rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-slate-300 hover:border-amber-400/50 hover:text-amber-300"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -817,6 +1065,109 @@ export default function DashboardPage() {
               </div>
             )}
           </form>
+        </section>
+
+        {/* Geofencing (Location-based Lock Screen Notification) */}
+        <section className="rounded-3xl border border-white/10 bg-[#12151D] p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <MapPin className="h-5 w-5 text-amber-300" />
+              <div>
+                <h2 className="text-lg font-extrabold text-white">
+                  התראת קרבה לעסק (Geofencing)
+                </h2>
+                <p className="text-xs text-slate-400">
+                  כשהלקוח עובר ליד העסק, הכרטיס עולה אוטומטית למסך הנעילה באייפון ובאנדרואיד
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleUseCurrentLocation}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3.5 py-2 text-xs font-bold text-amber-300 hover:bg-amber-400/20"
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              קלוט מיקום נוכחי מהמכשיר
+            </button>
+          </div>
+
+          <form onSubmit={handleSaveGeofence} className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                type="text"
+                value={geoAddress}
+                onChange={(e) => setGeoAddress(e.target.value)}
+                placeholder="כתובת העסק (לדוגמה: דיזנגוף 100, תל אביב)"
+                className="rounded-xl border border-white/10 bg-[#0B0D12] px-4 py-2.5 text-sm text-white"
+              />
+              <input
+                type="text"
+                value={geoMessage}
+                onChange={(e) => setGeoMessage(e.target.value)}
+                placeholder="הודעה שתוצג במסך הנעילה כשהלקוח לידכם"
+                className="rounded-xl border border-white/10 bg-[#0B0D12] px-4 py-2.5 text-sm text-white"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                type="text"
+                value={geoLat}
+                onChange={(e) => setGeoLat(e.target.value)}
+                placeholder="Latitude (אופציונלי)"
+                dir="ltr"
+                className="w-40 rounded-xl border border-white/10 bg-[#0B0D12] px-3 py-2 text-xs text-white"
+              />
+              <input
+                type="text"
+                value={geoLng}
+                onChange={(e) => setGeoLng(e.target.value)}
+                placeholder="Longitude (אופציונלי)"
+                dir="ltr"
+                className="w-40 rounded-xl border border-white/10 bg-[#0B0D12] px-3 py-2 text-xs text-white"
+              />
+              <button
+                type="submit"
+                className="cursor-pointer rounded-xl bg-amber-400 px-5 py-2 text-xs font-extrabold text-[#0B0D12] hover:bg-amber-300"
+              >
+                שמור מיקום להתראת קרבה
+              </button>
+              {geoFeedback && <span className="text-xs text-emerald-300">{geoFeedback}</span>}
+            </div>
+          </form>
+        </section>
+
+        {/* Google Review Bonus Link */}
+        <section className="rounded-3xl border border-white/10 bg-[#12151D] p-6">
+          <div className="mb-3">
+            <h2 className="text-lg font-extrabold text-white">
+              ביקורת בגוגל תמורת +1 ניקוב מתנה ⭐
+            </h2>
+            <p className="text-xs text-slate-400">
+              הדביקו את קישור כתיבת הביקורת שלכם ב-Google Maps — הלקוח יקבל כפתור בכרטיס לכתוב
+              ביקורת ולקבל ניקוב בונוס חד-פעמי
+            </p>
+          </div>
+
+          <form onSubmit={handleSaveReviewUrl} className="flex flex-col gap-3 sm:flex-row">
+            <input
+              type="url"
+              value={googleReviewUrl}
+              onChange={(e) => setGoogleReviewUrl(e.target.value)}
+              placeholder="https://g.page/r/..."
+              dir="ltr"
+              className="flex-1 rounded-xl border border-white/10 bg-[#0B0D12] px-4 py-2.5 text-sm text-white placeholder:text-slate-600"
+            />
+            <button
+              type="submit"
+              className="cursor-pointer rounded-xl bg-amber-400 px-6 py-2.5 text-xs font-extrabold text-[#0B0D12] hover:bg-amber-300"
+            >
+              שמור קישור ביקורות
+            </button>
+          </form>
+          {reviewFeedback && (
+            <div className="mt-2.5 text-xs font-semibold text-emerald-300">{reviewFeedback}</div>
+          )}
         </section>
 
         {/* Customers & Staff Grid */}

@@ -55,6 +55,7 @@ export interface ApplePassPayload {
   promoMessage?: string | null;
   logoUrl?: string | null;
   stampIcon?: string;
+  location?: { latitude: number; longitude: number; relevantText?: string | null } | null;
 }
 
 async function resolveLogoBuffers(
@@ -138,6 +139,18 @@ export async function buildApplePassBuffer(payload: ApplePassPayload): Promise<B
     authenticationToken: payload.authToken,
     ...(payload.appUrl.startsWith('https://')
       ? { webServiceURL: `${payload.appUrl.replace(/\/$/, '')}/api/apple` }
+      : {}),
+    ...(payload.location
+      ? {
+          locations: [
+            {
+              latitude: payload.location.latitude,
+              longitude: payload.location.longitude,
+              relevantText:
+                payload.location.relevantText || `${payload.businessName} ממש קרוב אליך!`,
+            },
+          ],
+        }
       : {}),
     storeCard: {
       headerFields: [

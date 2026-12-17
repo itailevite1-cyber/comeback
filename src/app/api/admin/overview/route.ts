@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { decryptForAdmin, encryptForAdmin, hashSecret } from '@/lib/auth';
 
 function isAdminAuthorized(req: Request): boolean {
   const secret = process.env.ADMIN_SECRET;
@@ -18,6 +19,11 @@ export async function GET(req: Request) {
         include: { designOptions: true },
         take: 1,
       },
+      staffUsers: {
+        where: { role: 'OWNER' },
+        select: { id: true, name: true, emailOrPhone: true, encryptedPassword: true },
+        take: 1,
+      },
       _count: {
         select: { customers: true, transactions: true, staffUsers: true },
       },
@@ -25,13 +31,31 @@ export async function GET(req: Request) {
     orderBy: { createdAt: 'desc' },
   });
 
+  const formatted = businesses.map((b) => {
+    const owner = b.staffUsers[0];
+    return {
+      ...b,
+      staffUsers: owner
+        ? [
+            {
+              id: owner.id,
+              name: owner.name,
+              emailOrPhone: owner.emailOrPhone,
+              plainPassword: decryptForAdmin(owner.encryptedPassword),
+            },
+          ]
+        : [],
+    };
+  });
+
   const totals = {
     businesses: businesses.length,
+    pending: businesses.filter((b) => b.status === 'PENDING').length,
     customers: businesses.reduce((acc, b) => acc + b._count.customers, 0),
     transactions: businesses.reduce((acc, b) => acc + b._count.transactions, 0),
   };
 
-  return NextResponse.json({ businesses, totals });
+  return NextResponse.json({ businesses: formatted, totals });
 }
 
 export async function POST(req: Request) {
@@ -43,7 +67,7 @@ export async function POST(req: Request) {
 
   if (body.action === 'updateStatus') {
     const status = body.status;
-    if (!['TRIAL', 'ACTIVE', 'SUSPENDED'].includes(status)) {
+    if (!['PENDING', 'TRIAL', 'ACTIVE', 'SUSPENDED'].includes(status)) {
       return NextResponse.json({ error: 'סטטוס לא תקין.' }, { status: 400 });
     }
     await prisma.business.update({
@@ -84,6 +108,25 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ ok: true, option });
+  }
+
+  if (body.action === 'resetPassword') {
+    const ownerId = String(body.ownerId || '');
+    const newPassword = String(body.newPassword || '');
+    if (!ownerId || newPassword.length < 6) {
+      return NextResponse.json(
+        { error: 'סיסמה חדשה חייבת להיות לפחות 6 תווים.' },
+        { status: 400 }
+      );
+    }
+    await prisma.staffUser.update({
+      where: { id: ownerId },
+      data: {
+        passwordHash: hashSecret(newPassword),
+        encryptedPassword: encryptForAdmin(newPassword),
+      },
+    });
+    return NextResponse.json({ ok: true });
   }
 
   return NextResponse.json({ error: 'פעולה לא מוכרת.' }, { status: 400 });

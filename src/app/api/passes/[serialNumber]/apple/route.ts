@@ -38,6 +38,14 @@ export async function GET(
       promoMessage: pass.lastPromoMessage,
       logoUrl: selectedDesign.logoUrl,
       stampIcon: selectedDesign.stampIcon,
+      location:
+        pass.business.latitude != null && pass.business.longitude != null
+          ? {
+              latitude: pass.business.latitude,
+              longitude: pass.business.longitude,
+              relevantText: pass.business.geofenceMessage,
+            }
+          : null,
     });
 
     return new NextResponse(new Uint8Array(buffer), {

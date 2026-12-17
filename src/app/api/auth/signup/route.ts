@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { hashSecret, setSessionCookie } from '@/lib/auth';
+import { encryptForAdmin, hashSecret, setSessionCookie } from '@/lib/auth';
 
 function toSlug(name: string): string {
   const ascii = name
@@ -21,6 +21,7 @@ export async function POST(req: Request) {
     const password = String(body.password || '');
     const rewardTitle = String(body.rewardTitle || 'הטבה חינם').trim();
     const targetCount = Math.min(20, Math.max(2, Number(body.targetCount || 10)));
+    const itemPrice = Math.max(0, Number(body.itemPrice || 0));
 
     if (!businessName || !email || password.length < 6) {
       return NextResponse.json(
@@ -38,6 +39,7 @@ export async function POST(req: Request) {
 
     const slug = toSlug(businessName);
     const passwordHash = hashSecret(password);
+    const encryptedPassword = encryptForAdmin(password);
 
     const result = await prisma.$transaction(async (tx) => {
       // Generate unique 4-digit scannerPin for this business
@@ -59,7 +61,7 @@ export async function POST(req: Request) {
           name: businessName,
           slug,
           scannerPin,
-          status: 'TRIAL',
+          status: 'PENDING',
         },
       });
 
@@ -78,6 +80,7 @@ export async function POST(req: Request) {
           emailOrPhone: email,
           role: 'OWNER',
           passwordHash,
+          encryptedPassword,
         },
       });
 
@@ -88,6 +91,7 @@ export async function POST(req: Request) {
           type: 'STAMPS',
           targetCount,
           rewardTitle,
+          itemPrice,
           designOptions: {
             create: [
               {

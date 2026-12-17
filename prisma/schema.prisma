@@ -9,6 +9,7 @@ datasource db {
 }
 
 enum BusinessStatus {
+  PENDING
   TRIAL
   ACTIVE
   SUSPENDED
@@ -38,13 +39,18 @@ enum CampaignSegment {
 }
 
 model Business {
-  id         String         @id @default(uuid())
-  name       String
-  slug       String         @unique
-  scannerPin String?        @unique
-  status     BusinessStatus @default(TRIAL)
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
+  id              String         @id @default(uuid())
+  name            String
+  slug            String         @unique
+  scannerPin      String?        @unique
+  status          BusinessStatus @default(TRIAL)
+  address         String?
+  latitude        Float?
+  longitude       Float?
+  geofenceMessage String?
+  googleReviewUrl String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
   branches     Branch[]
   staffUsers   StaffUser[]
@@ -72,9 +78,10 @@ model StaffUser {
   businessId   String
   name         String
   emailOrPhone String
-  role         StaffRole @default(SCANNER)
-  passwordHash String?
-  pinHash      String?
+  role              StaffRole @default(SCANNER)
+  passwordHash      String?
+  encryptedPassword String?
+  pinHash           String?
   isActive     Boolean   @default(true)
   createdAt    DateTime  @default(now())
 
@@ -92,6 +99,7 @@ model LoyaltyProgram {
   type            ProgramType @default(STAMPS)
   targetCount     Int         @default(10)
   rewardTitle     String
+  itemPrice       Float       @default(0)
   rewardTiers     Json?
   cooldownSeconds Int         @default(60)
   createdAt       DateTime    @default(now())
@@ -147,8 +155,9 @@ model WalletPass {
   currentBalance   Int      @default(0)
   totalRedeemed    Int      @default(0)
   googleObjectId   String?
-  lastPromoMessage String?
-  lastVisitAt      DateTime @default(now())
+  lastPromoMessage   String?
+  reviewBonusClaimed Boolean  @default(false)
+  lastVisitAt        DateTime @default(now())
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 

@@ -42,6 +42,7 @@ export async function ensureGoogleLoyaltyClass({
   rewardTitle,
   bgColor,
   logoUrl,
+  location,
 }: {
   businessSlug: string;
   businessName: string;
@@ -49,6 +50,7 @@ export async function ensureGoogleLoyaltyClass({
   rewardTitle: string;
   bgColor: string;
   logoUrl?: string | null;
+  location?: { latitude: number; longitude: number } | null;
 }): Promise<string> {
   const credentials = getCredentials();
   if (!credentials || !process.env.GOOGLE_ISSUER_ID) {
@@ -78,6 +80,9 @@ export async function ensureGoogleLoyaltyClass({
       },
       hexBackgroundColor: bgColor,
       reviewStatus: 'UNDER_REVIEW',
+      ...(location
+        ? { locations: [{ latitude: location.latitude, longitude: location.longitude }] }
+        : {}),
       localizedRewardsTier: {
         defaultValue: { language: 'he', value: rewardTitle },
       },
@@ -99,6 +104,7 @@ export async function createGoogleSaveUrl({
   currentBalance,
   targetCount,
   appUrl,
+  location,
 }: {
   businessSlug: string;
   businessName: string;
@@ -111,6 +117,7 @@ export async function createGoogleSaveUrl({
   currentBalance: number;
   targetCount: number;
   appUrl: string;
+  location?: { latitude: number; longitude: number } | null;
 }): Promise<{ saveUrl: string; objectId: string }> {
   const credentials = getCredentials();
   if (!credentials || !process.env.GOOGLE_ISSUER_ID) {
@@ -125,6 +132,7 @@ export async function createGoogleSaveUrl({
     rewardTitle,
     bgColor,
     logoUrl,
+    location,
   });
 
   const objectId = getGoogleObjectId(serialNumber);

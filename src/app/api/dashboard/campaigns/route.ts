@@ -30,6 +30,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Business not found' }, { status: 404 });
   }
 
+  if (!dryRun && (business.status === 'PENDING' || business.status === 'SUSPENDED')) {
+    return NextResponse.json(
+      { error: 'החשבון עדיין לא מאושר או מוקפא — לא ניתן לשלוח התראות.' },
+      { status: 403 }
+    );
+  }
+
   const program = business.programs[0];
   const passes = await prisma.walletPass.findMany({
     where: { businessId: session.businessId, programId: program.id },

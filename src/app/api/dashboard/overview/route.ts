@@ -40,5 +40,25 @@ export async function GET() {
     return NextResponse.json({ error: 'Business not found' }, { status: 404 });
   }
 
-  return NextResponse.json({ business });
+  const earnTransactions = await prisma.stampTransaction.findMany({
+    where: { businessId: session.businessId, type: 'EARN' },
+    select: { delta: true, idempotencyKey: true },
+  });
+
+  const itemPrice = business.programs[0]?.itemPrice ?? 0;
+  const totalEarnedStamps = earnTransactions.reduce((sum, t) => sum + t.delta, 0);
+  const repeatEarnedStamps = earnTransactions
+    .filter((t) => !t.idempotencyKey.startsWith('join-'))
+    .reduce((sum, t) => sum + t.delta, 0);
+
+  return NextResponse.json({
+    business,
+    revenueStats: {
+      itemPrice,
+      totalEarnedStamps,
+      repeatEarnedStamps,
+      estimatedRevenue: Math.round(totalEarnedStamps * itemPrice),
+      repeatRevenue: Math.round(repeatEarnedStamps * itemPrice),
+    },
+  });
 }

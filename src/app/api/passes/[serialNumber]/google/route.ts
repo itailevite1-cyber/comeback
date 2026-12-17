@@ -35,6 +35,10 @@ export async function GET(
     currentBalance: pass.currentBalance,
     targetCount: cycleReward.targetCount,
     appUrl: getAppUrl(),
+    location:
+      pass.business.latitude != null && pass.business.longitude != null
+        ? { latitude: pass.business.latitude, longitude: pass.business.longitude }
+        : null,
   });
 
   if (pass.googleObjectId !== objectId) {
