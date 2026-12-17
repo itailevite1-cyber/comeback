@@ -66,6 +66,17 @@ async function resolveLogoBuffers(
   ]);
 }
 
+function hexToRgbString(color: string, fallback = 'rgb(30, 27, 24)'): string {
+  const trimmed = (color || '').trim();
+  if (trimmed.startsWith('rgb(')) return trimmed;
+  const hex = trimmed.replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return fallback;
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
 export async function buildApplePassBuffer(payload: ApplePassPayload): Promise<Buffer> {
   const certs = getAppleCertBuffers();
   if (!certs || !process.env.APPLE_TEAM_ID || !process.env.APPLE_PASS_TYPE_ID) {
@@ -107,9 +118,9 @@ export async function buildApplePassBuffer(payload: ApplePassPayload): Promise<B
     serialNumber: payload.serialNumber,
     organizationName: payload.businessName,
     description: `${payload.businessName} - כרטיס מועדון`,
-    backgroundColor: payload.bgColor,
-    foregroundColor: payload.textColor,
-    labelColor: payload.accentColor,
+    backgroundColor: hexToRgbString(payload.bgColor, 'rgb(30, 27, 24)'),
+    foregroundColor: hexToRgbString(payload.textColor, 'rgb(255, 255, 255)'),
+    labelColor: hexToRgbString(payload.accentColor, 'rgb(212, 163, 115)'),
     logoText: payload.businessName,
     authenticationToken: payload.authToken,
     ...(payload.appUrl.startsWith('https://')

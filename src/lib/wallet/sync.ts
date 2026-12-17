@@ -3,7 +3,10 @@ import { isAppleWalletConfigured, pushApplePassUpdates } from './apple';
 import { isGoogleWalletConfigured, updateGooglePassBalance } from './google';
 
 export function getAppUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3005').replace(/\/$/, '');
+  const pub = process.env.NEXT_PUBLIC_APP_URL || '';
+  if (pub && !pub.includes('localhost')) return pub.replace(/\/$/, '');
+  if (process.env.URL) return process.env.URL.replace(/\/$/, '');
+  return (pub || 'http://localhost:3005').replace(/\/$/, '');
 }
 
 export async function getPassWithDesign(serialNumber: string) {
