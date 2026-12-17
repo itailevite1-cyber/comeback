@@ -3,6 +3,13 @@ import apn from 'apn';
 import sharp from 'sharp';
 import { generateBrandIconPng, generateStampStripPng } from './strip';
 
+function decodeCleanPem(b64: string, type: 'CERTIFICATE' | 'PRIVATE KEY'): Buffer {
+  const raw = Buffer.from(b64.replace(/[^A-Za-z0-9+/=]/g, ''), 'base64').toString('utf8');
+  const regex = new RegExp(`-----BEGIN [^-]*${type}-----[\\s\\S]+?-----END [^-]*${type}-----`);
+  const match = raw.match(regex);
+  return Buffer.from(match ? match[0] : raw, 'utf8');
+}
+
 function getAppleCertBuffers() {
   const wwdrB64 = process.env.APPLE_WWDR_CERT_BASE64;
   const certB64 = process.env.APPLE_SIGNER_CERT_BASE64;
@@ -13,9 +20,9 @@ function getAppleCertBuffers() {
   }
 
   return {
-    wwdr: Buffer.from(wwdrB64, 'base64'),
-    signerCert: Buffer.from(certB64, 'base64'),
-    signerKey: Buffer.from(keyB64, 'base64'),
+    wwdr: decodeCleanPem(wwdrB64, 'CERTIFICATE'),
+    signerCert: decodeCleanPem(certB64, 'CERTIFICATE'),
+    signerKey: decodeCleanPem(keyB64, 'PRIVATE KEY'),
   };
 }
 

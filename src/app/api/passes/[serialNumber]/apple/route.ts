@@ -49,6 +49,16 @@ export async function GET(
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     console.error('[Apple Pass Error]', err);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: message,
+        diag: {
+          wwdrB64Len: process.env.APPLE_WWDR_CERT_BASE64?.length ?? 0,
+          certB64Len: process.env.APPLE_SIGNER_CERT_BASE64?.length ?? 0,
+          keyB64Len: process.env.APPLE_SIGNER_KEY_BASE64?.length ?? 0,
+        },
+      },
+      { status: 500 }
+    );
   }
 }
