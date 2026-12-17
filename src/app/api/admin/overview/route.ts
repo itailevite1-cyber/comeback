@@ -1,0 +1,90 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+
+function isAdminAuthorized(req: Request): boolean {
+  const secret = process.env.ADMIN_SECRET;
+  if (!secret) return false;
+  return req.headers.get('x-admin-secret') === secret;
+}
+
+export async function GET(req: Request) {
+  if (!isAdminAuthorized(req)) {
+    return NextResponse.json({ error: 'סיסמת אדמין שגויה.' }, { status: 401 });
+  }
+
+  const businesses = await prisma.business.findMany({
+    include: {
+      programs: {
+        include: { designOptions: true },
+        take: 1,
+      },
+      _count: {
+        select: { customers: true, transactions: true, staffUsers: true },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  const totals = {
+    businesses: businesses.length,
+    customers: businesses.reduce((acc, b) => acc + b._count.customers, 0),
+    transactions: businesses.reduce((acc, b) => acc + b._count.transactions, 0),
+  };
+
+  return NextResponse.json({ businesses, totals });
+}
+
+export async function POST(req: Request) {
+  if (!isAdminAuthorized(req)) {
+    return NextResponse.json({ error: 'סיסמת אדמין שגויה.' }, { status: 401 });
+  }
+
+  const body = await req.json();
+
+  if (body.action === 'updateStatus') {
+    const status = body.status;
+    if (!['TRIAL', 'ACTIVE', 'SUSPENDED'].includes(status)) {
+      return NextResponse.json({ error: 'סטטוס לא תקין.' }, { status: 400 });
+    }
+    await prisma.business.update({
+      where: { id: String(body.businessId) },
+      data: { status },
+    });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (body.action === 'addDesignOption') {
+    const programId = String(body.programId || '');
+    const title = String(body.title || 'עיצוב מותאם').trim();
+    const bgColor = String(body.bgColor || '#1E1B18');
+    const accentColor = String(body.accentColor || '#D4A373');
+    const stampIcon = String(body.stampIcon || 'coffee');
+
+    if (!programId) {
+      return NextResponse.json({ error: 'חסר programId.' }, { status: 400 });
+    }
+
+    const option = await prisma.cardDesignOption.create({
+      data: {
+        programId,
+        title,
+        bgColor,
+        accentColor,
+        textColor: '#FFFFFF',
+        stampIcon,
+        isSelected: Boolean(body.makeActive),
+      },
+    });
+
+    if (body.makeActive) {
+      await prisma.cardDesignOption.updateMany({
+        where: { programId, id: { not: option.id } },
+        data: { isSelected: false },
+      });
+    }
+
+    return NextResponse.json({ ok: true, option });
+  }
+
+  return NextResponse.json({ error: 'פעולה לא מוכרת.' }, { status: 400 });
+}

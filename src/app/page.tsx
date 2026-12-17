@@ -1,69 +1,412 @@
-import Image from "next/image";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  Bell,
+  CheckCircle2,
+  LogIn,
+  MapPin,
+  MessageCircle,
+  QrCode,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Store,
+  Users,
+  Wallet,
+  Zap,
+} from "lucide-react";
+import {
+  FaqAccordion,
+  HeroWalletDemo,
+  InteractiveCardCustomizer,
+  PaperVsDigitalComparison,
+  RoiCalculator,
+} from "@/components/LandingInteractive";
 
-export default function Home() {
+const BENEFITS = [
+  {
+    icon: Wallet,
+    title: "אייפון + אנדרואיד מהיום הראשון",
+    desc: "כרטיסיית ניקובים דיגיטלית אמיתית שעובדת גם ב-Apple Wallet וגם ב-Google Wallet — לא מפסידים אף לקוח.",
+  },
+  {
+    icon: Bell,
+    title: "התראות Push מפולחות למסך הנעילה",
+    desc: "שלחו מבצע למי שלא ביקר תקופה, למי שקרוב למתנה, או בשעה חלשה — בלי עלות SMS.",
+  },
+  {
+    icon: MapPin,
+    title: "התראת קרבה לעסק (Geofencing)",
+    desc: "כשהלקוח עובר ליד העסק, הכרטיס עולה לבד למסך הנעילה ומזכיר לו להיכנס.",
+  },
+  {
+    icon: Smartphone,
+    title: "אפס אפליקציות להורדה",
+    desc: "הלקוחות סורקים QR, מזינים שם וטלפון תוך 10 שניות ושומרים בארנק המובנה בטלפון.",
+  },
+  {
+    icon: Zap,
+    title: "בלי חיבור לקופה (POS)",
+    desc: "מערכת עצמאית לחלוטין עם סורק עובדים ייעודי (PWA) שמונע כפילויות.",
+  },
+  {
+    icon: Users,
+    title: "מתנות שונות לסיבובים הבאים + CRM",
+    desc: "הגדירו מתנה שונה לסיבוב 1, 2 ו-3, שמרו רשימת לקוחות מלאה ושנו עיצוב ולוגו בקליק.",
+  },
+];
+
+const PLANS = [
+  {
+    name: "Starter",
+    price: "99 ₪",
+    period: "לחודש",
+    desc: "לעסקים שרוצים להתחיל לצבור לקוחות חוזרים במהירות.",
+    features: [
+      "כרטיס ניקובים דיגיטלי (Apple + Google Wallet)",
+      "עד 500 לקוחות רשומים",
+      "QR מעוצב להצטרפות בדלפק",
+      "סורק עובדים (עד 2 עובדים)",
+      "דשבורד ניהול וסטטיסטיקות",
+    ],
+    cta: "התחל 14 יום חינם",
+    popular: false,
+  },
+  {
+    name: "Pro",
+    price: "199 ₪",
+    period: "לחודש",
+    desc: "המסלול המומלץ לעסקים צומחים עם מיתוג מותאם והתראות Push.",
+    features: [
+      "לקוחות ללא הגבלה",
+      "העלאת לוגו + אופציות עיצוב ממותגות מאיתנו",
+      "התראות Push מפולחות למסך הנעילה",
+      "מתנות שונות לסיבובים הבאים",
+      "עד 10 עובדים + CRM ופילוח לקוחות",
+    ],
+    cta: "בחר במסלול Pro",
+    popular: true,
+  },
+  {
+    name: "Business",
+    price: "349 ₪",
+    period: "לחודש",
+    desc: "לרשתות, מותגים ועסקים עם מספר סניפים.",
+    features: [
+      "ריבוי סניפים והרשאות מתקדמות",
+      "עובדים ללא הגבלה",
+      "הקמת קמפיינים ואוטומציות",
+      "שירותי עיצוב וניהול מועדון אישי",
+      "תמיכה ועדיפות מלאה",
+    ],
+    cta: "פתיחת חשבון Business",
+    popular: false,
+  },
+];
+
+export default function LandingPage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <div className="min-h-screen bg-[#0B0D12] text-slate-100">
+      {/* Sticky Navbar */}
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0B0D12]/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <Link href="/" className="flex items-center">
+            <img
+              src="/comeback-logo.png?v=2"
+              alt="ComeBack"
+              className="h-14 w-auto object-contain sm:h-16"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </Link>
+
+          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex">
+            <a href="#customizer" className="transition hover:text-white">
+              עצבו כרטיס
+            </a>
+            <a href="#benefits" className="transition hover:text-white">
+              יתרונות
+            </a>
+            <a href="#comparison" className="transition hover:text-white">
+              למה דיגיטלי
+            </a>
+            <a href="#roi" className="transition hover:text-white">
+              מחשבון רווח
+            </a>
+            <a href="#pricing" className="transition hover:text-white">
+              מחיר
+            </a>
+            <a href="#faq" className="transition hover:text-white">
+              שאלות
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
+            >
+              <LogIn className="h-4 w-4 text-amber-300" />
+              כניסת עסקים
+            </Link>
+            <Link
+              href="/signup"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-[#0B0D12] transition hover:bg-amber-300"
+            >
+              פתיחת מועדון
+            </Link>
+          </div>
         </div>
-      </main>
+      </header>
+
+      {/* Hero Section */}
+      <section className="relative overflow-hidden border-b border-white/10 pt-14 pb-20 md:pt-20 md:pb-28">
+        <div className="pointer-events-none absolute top-0 left-1/2 h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-amber-500/10 blur-[130px]" />
+
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1.5 text-xs font-semibold text-amber-300">
+              <Sparkles className="h-3.5 w-3.5" />
+              כרטיסיית ניקובים דיגיטלית ב-Apple Wallet ו-Google Wallet
+            </div>
+
+            <h1 className="text-4xl leading-[1.15] font-black tracking-tight text-white sm:text-5xl lg:text-[54px]">
+              הפכו כל לקוח מזדמן ללקוח חוזר —{" "}
+              <span className="bg-gradient-to-l from-amber-300 to-orange-400 bg-clip-text text-transparent">
+                ישר בארנק הטלפון
+              </span>
+            </h1>
+
+            <p className="max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+              בלי להוריד אפליקציה, בלי כרטיסי נייר שהולכים לאיבוד ובלי חיבור לקופה. הלקוחות סורקים
+              QR בדלפק, צוברים חותמות או נקודות ומתעדכנים בזמן אמת.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link
+                href="/signup"
+                className="inline-flex items-center gap-2 rounded-2xl bg-amber-400 px-6 py-3.5 text-base font-extrabold text-[#0B0D12] shadow-lg shadow-amber-400/20 transition hover:bg-amber-300"
+              >
+                פתחו מועדון לעסק בחינם
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-6 py-3.5 text-base font-bold text-white transition hover:bg-white/10"
+              >
+                <Store className="h-4 w-4 text-amber-300" />
+                כניסת עסקים קיימים
+              </Link>
+            </div>
+
+            <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-xs text-slate-400">
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                החל מ-99 ₪ לחודש, בלי דמי הקמה
+              </span>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                אייפון + אנדרואיד
+              </span>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                סורק עובדים עצמאי
+              </span>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <HeroWalletDemo />
+          </div>
+        </div>
+      </section>
+
+      {/* Interactive Live Card Customizer + 4 Business Presets */}
+      <section id="customizer" className="border-b border-white/10 py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
+              ראו איך הכרטיס של העסק שלכם ייראה בארנק
+            </h2>
+            <p className="mt-3 text-slate-400">
+              בחרו סוג עסק, שנו שם ומתנה, וראו איך הניקובים מתמלאים עם אייקון מותאם לתחום שלכם.
+            </p>
+          </div>
+          <InteractiveCardCustomizer />
+        </div>
+      </section>
+
+      {/* Benefits */}
+      <section id="benefits" className="border-b border-white/10 bg-white/[0.015] py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
+              לנקב, לשלוח, למדוד. כרטיסייה אחת לכל זה.
+            </h2>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {BENEFITS.map((b) => {
+              const Icon = b.icon;
+              return (
+                <div
+                  key={b.title}
+                  className="rounded-3xl border border-white/10 bg-[#12151D] p-6 transition hover:border-white/20"
+                >
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="mb-2 text-lg font-bold text-white">{b.title}</h3>
+                  <p className="text-sm leading-relaxed text-slate-400">{b.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Paper vs Digital Comparison */}
+      <section id="comparison" className="border-b border-white/10 py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
+              מה כרטיסיית נייר לא יכולה לעשות
+            </h2>
+          </div>
+          <PaperVsDigitalComparison />
+        </div>
+      </section>
+
+      {/* ROI Calculator */}
+      <section id="roi" className="border-b border-white/10 bg-white/[0.015] py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <RoiCalculator />
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section id="pricing" className="border-b border-white/10 py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">מסלולים שקופים ונוחים</h2>
+            <p className="mt-3 text-slate-400">
+              התחילו בחינם ובחרו את המסלול המתאים לגודל העסק שלכם.
+            </p>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-3">
+            {PLANS.map((plan) => (
+              <div
+                key={plan.name}
+                className={`relative flex flex-col justify-between rounded-3xl border p-7 ${
+                  plan.popular
+                    ? "border-amber-400/60 bg-gradient-to-b from-amber-400/10 to-[#12151D] shadow-xl shadow-amber-400/5"
+                    : "border-white/10 bg-[#12151D]"
+                }`}
+              >
+                {plan.popular && (
+                  <span className="absolute -top-3 left-6 rounded-full bg-amber-400 px-3 py-0.5 text-xs font-extrabold text-[#0B0D12]">
+                    הכי פופולרי
+                  </span>
+                )}
+                <div>
+                  <h3 className="text-xl font-extrabold text-white">{plan.name}</h3>
+                  <p className="mt-1.5 text-sm text-slate-400">{plan.desc}</p>
+                  <div className="my-6 flex items-baseline gap-1.5">
+                    <span className="text-4xl font-black text-white">{plan.price}</span>
+                    <span className="text-sm text-slate-400">/ {plan.period}</span>
+                  </div>
+                  <ul className="space-y-3 text-sm text-slate-300">
+                    {plan.features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <Link
+                  href="/signup"
+                  className={`mt-8 block rounded-2xl py-3 text-center text-sm font-bold transition ${
+                    plan.popular
+                      ? "bg-amber-400 text-[#0B0D12] hover:bg-amber-300"
+                      : "border border-white/15 bg-white/5 text-white hover:bg-white/10"
+                  }`}
+                >
+                  {plan.cta}
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="border-b border-white/10 bg-white/[0.015] py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">שאלות נפוצות</h2>
+          </div>
+          <FaqAccordion />
+        </div>
+      </section>
+
+      {/* Bottom CTA */}
+      <section className="py-20">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+          <div className="rounded-[32px] border border-amber-400/30 bg-gradient-to-br from-amber-400/15 via-[#141720] to-emerald-500/10 p-10 md:p-14">
+            <QrCode className="mx-auto mb-4 h-10 w-10 text-amber-300" />
+            <h2 className="text-3xl font-black text-white sm:text-4xl">
+              מוכנים להשיק את מועדון הלקוחות שלכם?
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-slate-300">
+              פתחו חשבון עכשיו, העלו לוגו, וקבלו כרטיס מועדון דיגיטלי מוכן ל-Apple ול-Google Wallet.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link
+                href="/signup"
+                className="rounded-2xl bg-amber-400 px-7 py-3.5 text-base font-extrabold text-[#0B0D12] transition hover:bg-amber-300"
+              >
+                פתיחת מועדון בחינם
+              </Link>
+              <Link
+                href="/login"
+                className="rounded-2xl border border-white/15 bg-white/5 px-7 py-3.5 text-base font-bold text-white transition hover:bg-white/10"
+              >
+                כניסת עסקים
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-white/10 py-8 text-center text-xs text-slate-500">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-amber-400" />
+            <span>© 2026 ComeBack Digital Loyalty. כל הזכויות שמורות.</span>
+          </div>
+          <div className="flex gap-5">
+            <Link href="/login" className="hover:text-slate-300">
+              כניסת עסקים
+            </Link>
+            <Link href="/signup" className="hover:text-slate-300">
+              הרשמה
+            </Link>
+          </div>
+        </div>
+      </footer>
+
+      {/* Floating WhatsApp CTA */}
+      <a
+        href="https://wa.me/972500000000?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A2%D7%9C%20ComeBack"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-5 left-5 z-50 inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-3 text-sm font-bold text-white shadow-xl shadow-emerald-500/25 transition hover:bg-emerald-400"
+      >
+        <MessageCircle className="h-5 w-5" />
+        <span className="hidden sm:inline">דברו איתנו בוואטסאפ</span>
+      </a>
     </div>
   );
 }

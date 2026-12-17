@@ -1,0 +1,85 @@
+import {
+  Apple,
+  Beef,
+  Bike,
+  BookOpen,
+  Camera,
+  Car,
+  Check,
+  Coffee,
+  Croissant,
+  CupSoda,
+  Dumbbell,
+  Fish,
+  Flower2,
+  Gamepad2,
+  Gem,
+  Gift,
+  Glasses,
+  Heart,
+  IceCreamCone,
+  Leaf,
+  Music,
+  PawPrint,
+  Pill,
+  Pizza,
+  Scissors,
+  Shirt,
+  ShoppingBag,
+  Smartphone,
+  Sparkles,
+  Star,
+  Trophy,
+  Utensils,
+  Wine,
+  Wrench,
+} from "lucide-react";
+
+export const STAMP_ICON_OPTIONS = [
+  { key: "coffee", label: "קפה / בית תה", icon: Coffee },
+  { key: "bakery", label: "מאפייה / קונדיטוריה", icon: Croissant },
+  { key: "icecream", label: "גלידרייה", icon: IceCreamCone },
+  { key: "burger", label: "המבורגר / שווארמה", icon: Beef },
+  { key: "pizza", label: "פיצרייה", icon: Pizza },
+  { key: "utensils", label: "מסעדה / חומוסייה", icon: Utensils },
+  { key: "fish", label: "סושי / דגים", icon: Fish },
+  { key: "cup", label: "מיצים וסמוזי", icon: CupSoda },
+  { key: "wine", label: "בר ופאב", icon: Wine },
+  { key: "scissors", label: "מספרה", icon: Scissors },
+  { key: "beauty", label: "יופי / ציפורניים", icon: Sparkles },
+  { key: "car", label: "שטיפת רכב", icon: Car },
+  { key: "wrench", label: "מוסך", icon: Wrench },
+  { key: "gym", label: "כושר / יוגה / פילאטיס", icon: Dumbbell },
+  { key: "flower", label: "פרחים / משתלה", icon: Flower2 },
+  { key: "paw", label: "חיות / וטרינר", icon: PawPrint },
+  { key: "shirt", label: "בגדים / מכבסה", icon: Shirt },
+  { key: "gem", label: "תכשיטים", icon: Gem },
+  { key: "shopping", label: "מכולת / חנות", icon: ShoppingBag },
+  { key: "apple", label: "ירקן", icon: Apple },
+  { key: "leaf", label: "חנות טבע", icon: Leaf },
+  { key: "pill", label: "בית מרקחת", icon: Pill },
+  { key: "glasses", label: "משקפיים", icon: Glasses },
+  { key: "bike", label: "אופניים", icon: Bike },
+  { key: "camera", label: "סטודיו צילום", icon: Camera },
+  { key: "book", label: "חנות ספרים", icon: BookOpen },
+  { key: "gamepad", label: "צעצועים", icon: Gamepad2 },
+  { key: "music", label: "מוזיקה / ריקוד", icon: Music },
+  { key: "smartphone", label: "תיקון טלפונים", icon: Smartphone },
+  { key: "gift", label: "חנות מתנות", icon: Gift },
+  { key: "heart", label: "ספא / עיסוי / קעקועים", icon: Heart },
+  { key: "trophy", label: "ספורט", icon: Trophy },
+  { key: "star", label: "מועדון חברים / כללי", icon: Star },
+] as const;
+
+export function StampGlyph({
+  iconKey,
+  className = "h-4 w-4",
+}: {
+  iconKey?: string | null;
+  className?: string;
+}) {
+  const found = STAMP_ICON_OPTIONS.find((o) => o.key === iconKey);
+  if (!found) return <Check className={className} />;
+  const Icon = found.icon;
+  return <Icon className={className} />;
+}

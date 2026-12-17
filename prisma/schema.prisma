@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum BusinessStatus {
+  TRIAL
+  ACTIVE
+  SUSPENDED
+}
+
+enum StaffRole {
+  OWNER
+  MANAGER
+  SCANNER
+}
+
+enum ProgramType {
+  STAMPS
+  POINTS
+}
+
+enum TransactionType {
+  EARN
+  REDEEM
+  VOID
+}
+
+enum CampaignSegment {
+  ALL
+  INACTIVE_DAYS
+  CLOSE_TO_REWARD
+}
+
+model Business {
+  id         String         @id @default(uuid())
+  name       String
+  slug       String         @unique
+  scannerPin String?        @unique
+  status     BusinessStatus @default(TRIAL)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  branches     Branch[]
+  staffUsers   StaffUser[]
+  programs     LoyaltyProgram[]
+  customers     Customer[]
+  walletPasses  WalletPass[]
+  transactions  StampTransaction[]
+  pushCampaigns PushCampaign[]
+}
+
+model Branch {
+  id         String   @id @default(uuid())
+  businessId String
+  name       String
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+}
+
+model StaffUser {
+  id           String    @id @default(uuid())
+  businessId   String
+  name         String
+  emailOrPhone String
+  role         StaffRole @default(SCANNER)
+  passwordHash String?
+  pinHash      String?
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+
+  business     Business           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  transactions StampTransaction[]
+
+  @@unique([businessId, emailOrPhone])
+  @@index([businessId])
+}
+
+model LoyaltyProgram {
+  id              String      @id @default(uuid())
+  businessId      String
+  name            String      @default("מועדון לקוחות")
+  type            ProgramType @default(STAMPS)
+  targetCount     Int         @default(10)
+  rewardTitle     String
+  rewardTiers     Json?
+  cooldownSeconds Int         @default(60)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  business      Business           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  designOptions CardDesignOption[]
+  walletPasses  WalletPass[]
+
+  @@index([businessId])
+}
+
+model CardDesignOption {
+  id               String   @id @default(uuid())
+  programId        String
+  title            String
+  bgColor          String   @default("#1E1B18")
+  accentColor      String   @default("#D4A373")
+  textColor        String   @default("#FFFFFF")
+  stampIcon        String   @default("coffee")
+  logoUrl          String?
+  stripTemplateUrl String?
+  isSelected       Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  program LoyaltyProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@index([programId])
+}
+
+model Customer {
+  id         String   @id @default(uuid())
+  businessId String
+  fullName   String
+  phone      String
+  email      String?
+  createdAt  DateTime @default(now())
+
+  business     Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  walletPasses WalletPass[]
+
+  @@unique([businessId, phone])
+  @@index([businessId])
+}
+
+model WalletPass {
+  id             String   @id @default(uuid())
+  businessId     String
+  customerId     String
+  programId      String
+  serialNumber   String   @unique
+  authToken      String
+  currentBalance   Int      @default(0)
+  totalRedeemed    Int      @default(0)
+  googleObjectId   String?
+  lastPromoMessage String?
+  lastVisitAt      DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  business           Business                  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customer           Customer                  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  program            LoyaltyProgram            @relation(fields: [programId], references: [id], onDelete: Cascade)
+  transactions       StampTransaction[]
+  appleRegistrations AppleDeviceRegistration[]
+
+  @@unique([customerId, programId])
+  @@index([businessId])
+  @@index([serialNumber])
+}
+
+model StampTransaction {
+  id             String          @id @default(uuid())
+  businessId     String
+  passId         String
+  staffUserId    String?
+  type           TransactionType
+  delta          Int
+  idempotencyKey String          @unique
+  note           String?
+  createdAt      DateTime        @default(now())
+
+  business  Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  pass      WalletPass @relation(fields: [passId], references: [id], onDelete: Cascade)
+  staffUser StaffUser? @relation(fields: [staffUserId], references: [id], onDelete: SetNull)
+
+  @@index([businessId])
+  @@index([passId, createdAt])
+}
+
+model AppleDeviceRegistration {
+  id              String   @id @default(uuid())
+  passId          String
+  deviceLibraryId String
+  pushToken       String
+  createdAt       DateTime @default(now())
+
+  pass WalletPass @relation(fields: [passId], references: [id], onDelete: Cascade)
+
+  @@unique([passId, deviceLibraryId])
+}
+
+model PushCampaign {
+  id                    String          @id @default(uuid())
+  businessId            String
+  message               String
+  segment               CampaignSegment
+  filterDays            Int?
+  filterRemainingStamps Int?
+  recipientCount        Int             @default(0)
+  createdAt             DateTime        @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, createdAt])
+}
