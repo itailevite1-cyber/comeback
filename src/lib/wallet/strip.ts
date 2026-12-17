@@ -62,9 +62,63 @@ function getStampIconSvgPath(icon: string, cx: number, cy: number, color: string
       return `<g transform="${t}" stroke="${color}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2Z"/>
       </g>`;
+    case 'star':
+      return `<g transform="${t}" stroke="${color}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </g>`;
+    case 'utensils':
+      return `<g transform="${t}" stroke="${color}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+      </g>`;
+    case 'flower':
+      return `<g transform="${t}" stroke="${color}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/><path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5"/>
+      </g>`;
+    case 'paw':
+      return `<g transform="${t}" fill="${color}">
+        <circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>
+      </g>`;
+    case 'heart':
+      return `<g transform="${t}" stroke="${color}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+      </g>`;
+    case 'trophy':
+      return `<g transform="${t}" stroke="${color}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+      </g>`;
     default:
       return `<path d="M${cx - 10} ${cy} L${cx - 3} ${cy + 8} L${cx + 11} ${cy - 8}" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />`;
   }
+}
+
+// Pure SVG vector digits (0-9) so numbers render crisply even without Linux system fonts
+const DIGIT_PATHS: Record<string, string> = {
+  '0': 'M2 1C2 0.45 2.45 0 3 0H7C7.55 0 8 0.45 8 1V11C8 11.55 7.55 12 7 12H3C2.45 12 2 11.55 2 11V1Z',
+  '1': 'M3 2L5 0V12M3 12H7',
+  '2': 'M2 2.5C2 1 3.2 0 5 0C6.8 0 8 1 8 2.5C8 4.5 2 8 2 12H8',
+  '3': 'M2 1.5C2 0.5 3.5 0 5 0C6.8 0 8 1 8 2.5C8 4 6.8 5.5 5 5.5C7 5.5 8 7 8 9C8 10.8 6.8 12 5 12C3.2 12 2 11 2 9.8',
+  '4': 'M6.5 12V0L1.5 8H8.5',
+  '5': 'M8 0H2.5V5.2C3.2 4.7 4 4.5 5 4.5C6.8 4.5 8 5.8 8 8.2C8 10.5 6.8 12 4.8 12C3 12 2 11 2 9.8',
+  '6': 'M7.5 1.5C6.8 0.5 5.8 0 4.8 0C3 0 2 1.8 2 6C2 10 3 12 5 12C6.8 12 8 10.5 8 8.5C8 6.5 6.8 5.2 5 5.2C3.5 5.2 2.4 6 2 7.2',
+  '7': 'M2 0H8L3.5 12',
+  '8': 'M5 5.5C3.5 5.5 2.5 4.5 2.5 2.8C2.5 1.2 3.5 0 5 0C6.5 0 7.5 1.2 7.5 2.8C7.5 4.5 6.5 5.5 5 5.5ZM5 5.5C3 5.5 2 6.8 2 8.8C2 10.8 3.2 12 5 12C6.8 12 8 10.8 8 8.8C8 6.8 7 5.5 5 5.5Z',
+  '9': 'M2.5 10.5C3.2 11.5 4.2 12 5.2 12C7 12 8 10.2 8 6C8 2 7 0 5 0C3.2 0 2 1.5 2 3.5C2 5.5 3.2 6.8 5 6.8C6.5 6.8 7.6 6 8 4.8',
+};
+
+function renderVectorNumber(num: number, cx: number, cy: number, color: string): string {
+  const str = String(num);
+  const digitW = 11;
+  const totalW = str.length * digitW;
+  const startX = cx - totalW / 2;
+  const startY = cy - 6;
+  return str
+    .split('')
+    .map((ch, i) => {
+      const d = DIGIT_PATHS[ch];
+      if (!d) return '';
+      return `<path d="${d}" transform="translate(${startX + i * digitW}, ${startY})" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />`;
+    })
+    .join('');
 }
 
 /**
@@ -118,9 +172,7 @@ export async function generateStampStripPng({
                 fill="rgba(255,255,255,0.05)"
                 stroke="rgba(255,255,255,0.25)"
                 stroke-width="2" />
-        <text x="${cx}" y="${cy + 6}" text-anchor="middle"
-              font-family="Arial, sans-serif" font-size="16" font-weight="bold"
-              fill="rgba(255,255,255,0.45)">${i + 1}</text>
+        ${renderVectorNumber(i + 1, cx, cy, 'rgba(255,255,255,0.55)')}
       `;
     }
   }
