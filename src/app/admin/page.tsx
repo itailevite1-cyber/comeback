@@ -2,7 +2,20 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Eye, EyeOff, KeyRound, Lock, Palette, Plus, ShieldAlert, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  MessageCircle,
+  Palette,
+  Phone,
+  Plus,
+  ShieldAlert,
+  UserCheck,
+  XCircle,
+} from "lucide-react";
 import { STAMP_ICON_OPTIONS } from "@/components/StampIconDisplay";
 
 interface AdminBusiness {
@@ -11,6 +24,10 @@ interface AdminBusiness {
   slug: string;
   scannerPin?: string | null;
   status: "PENDING" | "TRIAL" | "ACTIVE" | "SUSPENDED";
+  ownerName?: string | null;
+  ownerPhone?: string | null;
+  leadStatus?: string | null;
+  leadNotes?: string | null;
   createdAt: string;
   staffUsers: { id: string; name: string; emailOrPhone: string; plainPassword?: string | null }[];
   programs: {
@@ -30,10 +47,13 @@ export default function SuperAdminPage() {
   const [totals, setTotals] = useState({
     businesses: 0,
     pending: 0,
+    newLeads: 0,
     customers: 0,
     transactions: 0,
   });
+  const [activeTab, setActiveTab] = useState<"LEADS" | "BUSINESSES">("LEADS");
   const [filterStatus, setFilterStatus] = useState<"ALL" | "PENDING" | "ACTIVE" | "SUSPENDED">("ALL");
+  const [leadNotesDraft, setLeadNotesDraft] = useState<Record<string, string>>({});
 
   const [selectedProgramId, setSelectedProgramId] = useState<string | null>(null);
   const [designTitle, setDesignTitle] = useState("");
@@ -109,6 +129,30 @@ export default function SuperAdminPage() {
     }
   };
 
+  const handleUpdateLead = async (businessId: string, leadStatus: string, leadNotes?: string) => {
+    await fetch("/api/admin/overview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-admin-secret": secret },
+      body: JSON.stringify({
+        action: "updateLead",
+        businessId,
+        leadStatus,
+        leadNotes,
+      }),
+    });
+    await fetchAdmin(secret);
+  };
+
+  const toWhatsappLink = (phone?: string | null, ownerName?: string | null, bizName?: string) => {
+    if (!phone) return "#";
+    const digits = phone.replace(/\D/g, "");
+    const intl = digits.startsWith("0") ? `972${digits.slice(1)}` : digits;
+    const text = encodeURIComponent(
+      `היי ${ownerName || ""}! כאן איתי מ-ComeBack. ראיתי שנרשמתם עם העסק "${bizName || ""}" — אשמח לעזור להפעיל לכם את המועדון!`
+    );
+    return `https://wa.me/${intl}?text=${text}`;
+  };
+
   if (!authed) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#0B0D12] px-4">
@@ -167,7 +211,11 @@ export default function SuperAdminPage() {
         </div>
 
         {/* Totals */}
-        <div className="grid gap-4 sm:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-5">
+          <div className="rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-5">
+            <div className="text-xs text-emerald-200">לידים חדשים לחזרה</div>
+            <div className="mt-1 text-3xl font-black text-emerald-300">{totals.newLeads}</div>
+          </div>
           <div className="rounded-2xl border border-orange-400/30 bg-orange-400/10 p-5">
             <div className="text-xs text-orange-200">ממתינים לאישור</div>
             <div className="mt-1 text-3xl font-black text-orange-300">{totals.pending}</div>
@@ -186,6 +234,174 @@ export default function SuperAdminPage() {
           </div>
         </div>
 
+        {/* Main Section Switcher */}
+        <div className="flex flex-wrap gap-3 border-b border-white/10 pb-4">
+          <button
+            type="button"
+            onClick={() => setActiveTab("LEADS")}
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-extrabold transition ${
+              activeTab === "LEADS"
+                ? "bg-emerald-400 text-[#0B0D12]"
+                : "border border-white/10 bg-[#12151D] text-slate-300 hover:border-white/25"
+            }`}
+          >
+            <UserCheck className="h-4 w-4" />
+            לידים לחזרה מהרשמות ({businesses.length})
+            {totals.newLeads > 0 && (
+              <span className="rounded-full bg-[#0B0D12]/80 px-2 py-0.5 text-xs text-emerald-300">
+                {totals.newLeads} חדשים
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("BUSINESSES")}
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-extrabold transition ${
+              activeTab === "BUSINESSES"
+                ? "bg-amber-400 text-[#0B0D12]"
+                : "border border-white/10 bg-[#12151D] text-slate-300 hover:border-white/25"
+            }`}
+          >
+            ניהול עסקים ואישורים ({businesses.length})
+          </button>
+        </div>
+
+        {activeTab === "LEADS" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-extrabold text-white">לידים שנרשמו באתר — לחזרה טלפונית / וואטסאפ</h2>
+                <p className="text-xs text-slate-400">
+                  כל בעל עסק שנרשם משאיר שם מלא וטלפון. אפשר לחייג, לשלוח וואטסאפ או לאשר ישירות.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              {businesses.map((b) => {
+                const owner = b.staffUsers[0];
+                const displayName = b.ownerName || owner?.name || "בעל עסק";
+                const displayPhone = b.ownerPhone || "";
+                const currentLeadStatus = b.leadStatus || "NEW";
+                const noteVal = leadNotesDraft[b.id] ?? b.leadNotes ?? "";
+                const leadBadgeColor =
+                  currentLeadStatus === "NEW"
+                    ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/30"
+                    : currentLeadStatus === "CONTACTED"
+                    ? "bg-sky-500/20 text-sky-300 border-sky-400/30"
+                    : currentLeadStatus === "CONVERTED"
+                    ? "bg-amber-500/20 text-amber-300 border-amber-400/30"
+                    : "bg-slate-500/20 text-slate-300 border-slate-400/30";
+
+                return (
+                  <div
+                    key={b.id}
+                    className="flex flex-col justify-between gap-4 rounded-3xl border border-white/10 bg-[#12151D] p-5"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-base font-extrabold text-white">{displayName}</h3>
+                          <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${leadBadgeColor}`}>
+                            {currentLeadStatus === "NEW"
+                              ? "ליד חדש"
+                              : currentLeadStatus === "CONTACTED"
+                              ? "נוצר קשר"
+                              : currentLeadStatus === "CONVERTED"
+                              ? "נסגר והופעל"
+                              : "ארכיון"}
+                          </span>
+                        </div>
+                        <div className="mt-1 text-sm font-bold text-amber-300">{b.name}</div>
+                        <div className="mt-0.5 text-xs text-slate-400">
+                          נרשם ב-{new Date(b.createdAt).toLocaleString("he-IL")} · סטטוס חשבון:{" "}
+                          <span className="font-bold text-slate-200">{b.status}</span>
+                        </div>
+                      </div>
+
+                      {b.status === "PENDING" && (
+                        <button
+                          type="button"
+                          onClick={() => handleStatusChange(b.id, "ACTIVE")}
+                          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-emerald-400"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          אשר עסק
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid gap-2 rounded-2xl border border-white/5 bg-[#0B0D12] p-3 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-400">טלפון לחזרה:</span>
+                        <span className="font-mono font-bold text-white" dir="ltr">
+                          {displayPhone || "לא הוזן"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-400">אימייל התחברות:</span>
+                        <span className="font-mono text-slate-300" dir="ltr">
+                          {owner?.emailOrPhone || "-"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {displayPhone && (
+                      <div className="flex flex-wrap gap-2">
+                        <a
+                          href={`tel:${displayPhone}`}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/10"
+                        >
+                          <Phone className="h-3.5 w-3.5 text-amber-300" />
+                          חייג עכשיו
+                        </a>
+                        <a
+                          href={toWhatsappLink(displayPhone, displayName, b.name)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-extrabold text-white transition hover:bg-emerald-400"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          וואטסאפ ללקוח
+                        </a>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2 border-t border-white/5 pt-3">
+                      <select
+                        value={currentLeadStatus}
+                        onChange={(e) => handleUpdateLead(b.id, e.target.value, noteVal)}
+                        className="rounded-xl border border-white/15 bg-[#0B0D12] px-3 py-2 text-xs text-white"
+                      >
+                        <option value="NEW">ליד חדש</option>
+                        <option value="CONTACTED">נוצר קשר</option>
+                        <option value="CONVERTED">נסגר והופעל</option>
+                        <option value="ARCHIVED">ארכיון</option>
+                      </select>
+                      <input
+                        type="text"
+                        value={noteVal}
+                        onChange={(e) => setLeadNotesDraft((p) => ({ ...p, [b.id]: e.target.value }))}
+                        placeholder="הערה על השיחה (למשל: לחזור מחר ב-11)..."
+                        className="min-w-[160px] flex-1 rounded-xl border border-white/10 bg-[#0B0D12] px-3 py-2 text-xs text-white placeholder:text-slate-600"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateLead(b.id, currentLeadStatus, noteVal)}
+                        className="cursor-pointer rounded-xl bg-amber-400/15 px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-400/25"
+                      >
+                        שמור
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "BUSINESSES" && (
+          <>
         {/* Filter Tabs */}
         <div className="flex flex-wrap gap-2">
           {[
@@ -334,6 +550,8 @@ export default function SuperAdminPage() {
             </table>
           </div>
         </div>
+          </>
+        )}
 
         {/* Reset Password Panel */}
         {resetTarget && (

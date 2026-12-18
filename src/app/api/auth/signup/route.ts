@@ -17,15 +17,17 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const businessName = String(body.businessName || '').trim();
+    const ownerName = String(body.ownerName || '').trim();
+    const ownerPhone = String(body.ownerPhone || '').trim();
     const email = String(body.email || '').trim().toLowerCase();
     const password = String(body.password || '');
     const rewardTitle = String(body.rewardTitle || 'הטבה חינם').trim();
     const targetCount = Math.min(20, Math.max(2, Number(body.targetCount || 10)));
     const itemPrice = Math.max(0, Number(body.itemPrice || 0));
 
-    if (!businessName || !email || password.length < 6) {
+    if (!businessName || !ownerName || !ownerPhone || !email || password.length < 6) {
       return NextResponse.json(
-        { error: 'יש למלא שם עסק, אימייל וסיסמה (מינימום 6 תווים).' },
+        { error: 'יש למלא שם מלא, טלפון, שם עסק, אימייל וסיסמה (מינימום 6 תווים).' },
         { status: 400 }
       );
     }
@@ -62,6 +64,9 @@ export async function POST(req: Request) {
           slug,
           scannerPin,
           status: 'PENDING',
+          ownerName,
+          ownerPhone,
+          leadStatus: 'NEW',
         },
       });
 
@@ -76,7 +81,7 @@ export async function POST(req: Request) {
       const owner = await tx.staffUser.create({
         data: {
           businessId: business.id,
-          name: businessName,
+          name: ownerName,
           emailOrPhone: email,
           role: 'OWNER',
           passwordHash,

@@ -51,6 +51,7 @@ export async function GET(req: Request) {
   const totals = {
     businesses: businesses.length,
     pending: businesses.filter((b) => b.status === 'PENDING').length,
+    newLeads: businesses.filter((b) => b.leadStatus === 'NEW').length,
     customers: businesses.reduce((acc, b) => acc + b._count.customers, 0),
     transactions: businesses.reduce((acc, b) => acc + b._count.transactions, 0),
   };
@@ -124,6 +125,21 @@ export async function POST(req: Request) {
       data: {
         passwordHash: hashSecret(newPassword),
         encryptedPassword: encryptForAdmin(newPassword),
+      },
+    });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (body.action === 'updateLead') {
+    const leadStatus = String(body.leadStatus || 'NEW');
+    if (!['NEW', 'CONTACTED', 'CONVERTED', 'ARCHIVED'].includes(leadStatus)) {
+      return NextResponse.json({ error: 'סטטוס ליד לא תקין.' }, { status: 400 });
+    }
+    await prisma.business.update({
+      where: { id: String(body.businessId) },
+      data: {
+        leadStatus,
+        leadNotes: typeof body.leadNotes === 'string' ? body.leadNotes.trim() : undefined,
       },
     });
     return NextResponse.json({ ok: true });

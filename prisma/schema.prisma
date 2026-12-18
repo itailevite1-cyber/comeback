@@ -44,6 +44,10 @@ model Business {
   slug            String         @unique
   scannerPin      String?        @unique
   status          BusinessStatus @default(TRIAL)
+  ownerName       String?
+  ownerPhone      String?
+  leadStatus      String         @default("NEW")
+  leadNotes       String?
   address         String?
   latitude        Float?
   longitude       Float?

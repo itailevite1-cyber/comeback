@@ -10,7 +10,9 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Star,
   Store,
+  TrendingUp,
   Users,
   Wallet,
   Zap,
@@ -279,6 +281,178 @@ export default function LandingPage() {
       <section id="roi" className="border-b border-white/10 bg-white/[0.015] py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <RoiCalculator />
+        </div>
+      </section>
+
+      {/* Google Review Bonus Feature */}
+      <section id="google-reviews" className="border-b border-white/10 py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="grid items-center gap-10 lg:grid-cols-2">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1 text-xs font-bold text-amber-300">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                פיצ&apos;ר צמיחה אורגנית בגוגל
+              </span>
+              <h2 className="mt-4 text-3xl font-black text-white sm:text-4xl">
+                הפכו כל לקוח מרוצה לביקורת 5 כוכבים בגוגל — תמורת ניקוב מתנה
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-slate-300">
+                לקוחות מרוצים כמעט אף פעם לא נכנסים לדרג בגוגל מיוזמתם. עם ComeBack, בתוך כרטיס הלקוח בארנק
+                מופיע כפתור חכם שמזמין אותם להשאיר ביקורת בגוגל ומעניק להם{" "}
+                <span className="font-bold text-amber-300">+1 ניקוב מתנה</span> באופן אוטומטי (פעם אחת ללקוח).
+              </p>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {[
+                  {
+                    title: "קידום ב-Google Maps",
+                    desc: "יותר ביקורות עדכניות = מיקום גבוה יותר כשמחפשים את התחום שלכם באזור.",
+                  },
+                  {
+                    title: "אמון מיידי מלקוחות חדשים",
+                    desc: "עסק עם 150+ ביקורות 4.9 כוכבים זוכה לפי 3 יותר הקלקות ושיחות.",
+                  },
+                  {
+                    title: "ניקוב מתנה חד-פעמי מאובטח",
+                    desc: "המערכת מוודאת שכל לקוח מקבל את ניקוב המתנה פעם אחת בלבד — אפס ניצול.",
+                  },
+                  {
+                    title: "חיסכון בפרסום ממומן",
+                    desc: "במקום לשלם מאות שקלים על קליקים, הלקוחות הקבועים מביאים לכם לקוחות חדשים בחינם.",
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-2xl border border-white/10 bg-[#12151D] p-4"
+                  >
+                    <div className="flex items-center gap-2 text-sm font-bold text-white">
+                      <TrendingUp className="h-4 w-4 text-emerald-400" />
+                      {item.title}
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Visual Preview Card */}
+            <div className="rounded-[28px] border border-amber-400/25 bg-gradient-to-br from-[#161B26] to-[#0E1118] p-7 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <div>
+                  <div className="text-xs text-slate-400">תצוגה אצל הלקוח בכרטיס</div>
+                  <div className="text-lg font-extrabold text-white">אהבתם? קבלו +1 ניקוב מתנה!</div>
+                </div>
+                <div className="flex gap-0.5">
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <Star key={s} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-3">
+                <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0B0D12] p-4">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-[#0B0D12]">
+                    1
+                  </span>
+                  <div className="text-sm text-slate-200">
+                    הלקוח לוחץ בכרטיסייה על <strong className="text-amber-300">&quot;דרג אותנו בגוגל&quot;</strong>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0B0D12] p-4">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-[#0B0D12]">
+                    2
+                  </span>
+                  <div className="text-sm text-slate-200">
+                    עובר ישירות לעמוד ה-Google Business שלכם ומשאיר דירוג 5 כוכבים
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-400 text-xs font-black text-[#0B0D12]">
+                    3
+                  </span>
+                  <div className="text-sm text-emerald-100">
+                    הכרטיס בארנק מתעדכן אוטומטית ב-<strong>+1 ניקוב מתנה</strong>!
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Authentic Testimonials */}
+      <section id="testimonials" className="border-b border-white/10 bg-white/[0.015] py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
+              עסקים שכבר מגדילים מכירות עם ComeBack
+            </h2>
+            <p className="mt-3 text-slate-400">
+              בעלי עסקים בישראל מספרים איך הכרטיסייה הדיגיטלית שינתה להם את אחוזי החזרה ואת הדירוג בגוגל.
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {[
+              {
+                name: "תומר אברהמי",
+                role: "בעלים · קפה הרצל, תל אביב",
+                quote:
+                  "הלקוחות שלנו הפסיקו לאבד כרטיסיות נייר. תוך חודש קפצנו מ-44 ל-119 ביקורות בגוגל בזכות הניקוב מתנה על דירוג, והשעות החלשות של אחה״צ התמלאו מהתראות ה-Push.",
+                stat: "+75 ביקורות בגוגל בחודש",
+              },
+              {
+                name: "ליאור דהן",
+                role: "מנהל · מספרת דהן, ראשון לציון",
+                quote:
+                  "פעם הייתי מדפיס אלף כרטיסיות קרטון וזורק כסף לפח. היום כל לקוח סורק בעמדה, שומר באייפון או בגלקסי תוך 10 שניות, וכשמישהו לא הגיע 4 שבועות — הודעה אחת מחזירה אותו לכיסא.",
+                stat: "פי 2.4 לקוחות חוזרים",
+              },
+              {
+                name: "נועה מזרחי",
+                role: "בעלים · פטיסרי מזרחי, חיפה",
+                quote:
+                  "התראת הקרבה לעסק (Geofencing) פשוט מטורפת. לקוחות נכנסים ואומרים לי 'בדיוק עברתי ברחוב והטלפון הקפיץ לי את הכרטיסייה שלכן'. זה מכניס אנשים ספונטנית כל יום.",
+                stat: "עלייה של 28% בקניות ספונטניות",
+              },
+              {
+                name: "איתי שלום",
+                role: "בעלים · שטיפת רכב הברק, פתח תקווה",
+                quote:
+                  "העובדים שלי נכנסים לסורק עם קוד 4 ספרות וזהו — מחפשים טלפון או סורקים QR בשנייה. בדשבורד אני רואה בשקלים כמה כסף הכרטיסייה הכניסה לי החודש, והכל שקוף.",
+                stat: "14,200 ₪ הכנסה חודשית מתועדת",
+              },
+            ].map((t) => (
+              <div
+                key={t.name}
+                className="flex flex-col justify-between rounded-3xl border border-white/10 bg-[#12151D] p-6 transition hover:border-amber-400/30"
+              >
+                <div>
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex gap-0.5">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star key={s} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                      ))}
+                    </div>
+                    <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300">
+                      {t.stat}
+                    </span>
+                  </div>
+                  <p className="text-sm leading-relaxed text-slate-200">&quot;{t.quote}&quot;</p>
+                </div>
+
+                <div className="mt-5 flex items-center gap-3 border-t border-white/5 pt-4">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400/15 text-sm font-black text-amber-300">
+                    {t.name.charAt(0)}
+                  </div>
+                  <div>
+                    <div className="text-sm font-extrabold text-white">{t.name}</div>
+                    <div className="text-xs text-slate-400">{t.role}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

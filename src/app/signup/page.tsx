@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Gift, Lock, Mail, Sparkles, Store } from "lucide-react";
+import { ArrowRight, Gift, Lock, Mail, Phone, Sparkles, Store, User } from "lucide-react";
 
 export default function BusinessSignupPage() {
+  const [ownerName, setOwnerName] = useState("");
+  const [ownerPhone, setOwnerPhone] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,6 +25,8 @@ export default function BusinessSignupPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ownerName,
+          ownerPhone,
           businessName,
           email,
           password,
@@ -64,6 +68,39 @@ export default function BusinessSignupPage() {
           onSubmit={handleSubmit}
           className="space-y-4 rounded-3xl border border-white/10 bg-[#12151D] p-7 shadow-2xl"
         >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">שם מלא</label>
+              <div className="relative">
+                <User className="pointer-events-none absolute top-3 right-3.5 h-4 w-4 text-slate-500" />
+                <input
+                  type="text"
+                  required
+                  value={ownerName}
+                  onChange={(e) => setOwnerName(e.target.value)}
+                  placeholder="לדוגמה: דניאל כהן"
+                  className="w-full rounded-xl border border-white/10 bg-[#0B0D12] py-2.5 pr-10 pl-3.5 text-sm text-white placeholder:text-slate-600 focus:border-amber-400 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">טלפון לחזרה</label>
+              <div className="relative">
+                <Phone className="pointer-events-none absolute top-3 right-3.5 h-4 w-4 text-slate-500" />
+                <input
+                  type="tel"
+                  required
+                  value={ownerPhone}
+                  onChange={(e) => setOwnerPhone(e.target.value)}
+                  placeholder="050-1234567"
+                  dir="ltr"
+                  className="w-full rounded-xl border border-white/10 bg-[#0B0D12] py-2.5 pr-10 pl-3.5 text-sm text-white placeholder:text-slate-600 focus:border-amber-400 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-300">שם העסק</label>
             <div className="relative">
