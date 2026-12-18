@@ -39,7 +39,7 @@ export default function BusinessSignupPage() {
       if (!res.ok) {
         setMessage(data.error || "שגיאה בפתיחת המועדון");
       } else {
-        window.location.href = "/dashboard";
+        window.location.href = "/agreement";
       }
     } catch {
       setMessage("שגיאת תקשורת, נסה שוב.");

@@ -24,8 +24,32 @@ export async function GET(req: Request) {
         select: { id: true, name: true, emailOrPhone: true, encryptedPassword: true },
         take: 1,
       },
+      customers: {
+        select: {
+          id: true,
+          fullName: true,
+          phone: true,
+          createdAt: true,
+          walletPasses: {
+            select: {
+              serialNumber: true,
+              currentBalance: true,
+              totalRedeemed: true,
+            },
+            take: 1,
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+      },
       _count: {
-        select: { customers: true, transactions: true, staffUsers: true },
+        select: {
+          customers: true,
+          transactions: true,
+          staffUsers: true,
+          walletPasses: true,
+          pushCampaigns: true,
+        },
       },
     },
     orderBy: { createdAt: 'desc' },
@@ -50,9 +74,12 @@ export async function GET(req: Request) {
 
   const totals = {
     businesses: businesses.length,
+    activeBusinesses: businesses.filter((b) => b.status === 'ACTIVE' || b.status === 'TRIAL').length,
     pending: businesses.filter((b) => b.status === 'PENDING').length,
     newLeads: businesses.filter((b) => b.leadStatus === 'NEW').length,
+    signedAgreements: businesses.filter((b) => Boolean(b.agreementSignedAt)).length,
     customers: businesses.reduce((acc, b) => acc + b._count.customers, 0),
+    walletPasses: businesses.reduce((acc, b) => acc + b._count.walletPasses, 0),
     transactions: businesses.reduce((acc, b) => acc + b._count.transactions, 0),
   };
 

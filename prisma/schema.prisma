@@ -39,16 +39,22 @@ enum CampaignSegment {
 }
 
 model Business {
-  id              String         @id @default(uuid())
-  name            String
-  slug            String         @unique
-  scannerPin      String?        @unique
-  status          BusinessStatus @default(TRIAL)
-  ownerName       String?
-  ownerPhone      String?
-  leadStatus      String         @default("NEW")
-  leadNotes       String?
-  address         String?
+  id                String         @id @default(uuid())
+  name              String
+  slug              String         @unique
+  scannerPin        String?        @unique
+  status            BusinessStatus @default(TRIAL)
+  ownerName         String?
+  ownerPhone        String?
+  leadStatus        String         @default("NEW")
+  leadNotes         String?
+  signerFullName    String?
+  signerIdNumber    String?
+  signatureText     String?
+  agreementVersion  String?
+  agreementSignedAt DateTime?
+  agreementIp       String?
+  address           String?
   latitude        Float?
   longitude       Float?
   geofenceMessage String?

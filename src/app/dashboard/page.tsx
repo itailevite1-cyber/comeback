@@ -152,6 +152,10 @@ export default function DashboardPage() {
       return;
     }
     const data = await res.json();
+    if (data.business && !data.business.agreementSignedAt) {
+      window.location.href = "/agreement";
+      return;
+    }
     setBusiness(data.business);
     if (data.revenueStats) {
       setRevenueStats(data.revenueStats);
