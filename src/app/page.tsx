@@ -60,49 +60,43 @@ const BENEFITS = [
 
 const PLANS = [
   {
-    name: "Starter",
-    price: "99 ₪",
+    name: "Pro · חודשי",
+    price: "300 ₪",
+    vatNote: "+ מע״מ",
     period: "לחודש",
-    desc: "לעסקים שרוצים להתחיל לצבור לקוחות חוזרים במהירות.",
+    badge: null as string | null,
+    desc: "החבילה המלאה בגמישות חודשית — כל הכלים להגדלת מכירות והחזרת לקוחות.",
     features: [
-      "כרטיס ניקובים דיגיטלי (Apple + Google Wallet)",
-      "עד 500 לקוחות רשומים",
-      "QR מעוצב להצטרפות בדלפק",
-      "סורק עובדים (עד 2 עובדים)",
-      "דשבורד ניהול וסטטיסטיקות",
+      "לקוחות, ניקובים ומחזורי מתנות ללא הגבלה",
+      "כרטיס ממותג מלא ל-Apple Wallet ו-Google Wallet",
+      "העלאת לוגו + בחירת צבעים ואייקוני ניקוב לעסק",
+      "בונוס ביקורת גוגל (+1 ניקוב מתנה) להקפצת הדירוג",
+      "התראות קרבה לעסק (Geofencing) ישירות למסך הנעילה",
+      "התראות Push מפולחות חינם (לא ביקר / קרוב למתנה)",
+      "חישוב הכנסות אוטומטי בש״ח + דשבורד אנליטיקס מלא",
+      "פוסטר QR מעוצב להדפסה עם כותרת מותאמת אישית",
+      "סורק עובדים מאובטח (קוד PIN 4 ספרות) + CRM לקוחות",
     ],
-    cta: "התחל 14 יום חינם",
+    cta: "התחל במסלול Pro",
     popular: false,
   },
   {
-    name: "Pro",
-    price: "199 ₪",
-    period: "לחודש",
-    desc: "המסלול המומלץ לעסקים צומחים עם מיתוג מותאם והתראות Push.",
+    name: "Premium · חצי שנה",
+    price: "990 ₪",
+    vatNote: "+ מע״מ",
+    period: "לחצי שנה (רק 165 ₪ לחודש)",
+    badge: "חיסכון של 810 ₪ · הכי משתלם",
+    desc: "6 חודשים מלאים במחיר מוזל במיוחד + ליווי ועיצוב אישי מאיתנו.",
     features: [
-      "לקוחות ללא הגבלה",
-      "העלאת לוגו + אופציות עיצוב ממותגות מאיתנו",
-      "התראות Push מפולחות למסך הנעילה",
-      "מתנות שונות לסיבובים הבאים",
-      "עד 10 עובדים + CRM ופילוח לקוחות",
+      "כל מה שכלול במסלול Pro — ללא שום הגבלה",
+      "חיסכון של 45% (165 ₪ לחודש במקום 300 ₪)",
+      "עיצוב והקמת מועדון הלקוחות מאפס על ידי הצוות שלנו",
+      "הגדרת Geofencing, ביקורות גוגל וסיבובי מתנות אישית",
+      "עובדים וסורקים ללא הגבלה",
+      "תמיכה אישית ישירה בוואטסאפ ועדיפות מלאה",
     ],
-    cta: "בחר במסלול Pro",
+    cta: "בחר במסלול Premium",
     popular: true,
-  },
-  {
-    name: "Business",
-    price: "349 ₪",
-    period: "לחודש",
-    desc: "לרשתות, מותגים ועסקים עם מספר סניפים.",
-    features: [
-      "ריבוי סניפים והרשאות מתקדמות",
-      "עובדים ללא הגבלה",
-      "הקמת קמפיינים ואוטומציות",
-      "שירותי עיצוב וניהול מועדון אישי",
-      "תמיכה ועדיפות מלאה",
-    ],
-    cta: "פתיחת חשבון Business",
-    popular: false,
   },
 ];
 
@@ -281,6 +275,96 @@ export default function LandingPage() {
       <section id="roi" className="border-b border-white/10 bg-white/[0.015] py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <RoiCalculator />
+        </div>
+      </section>
+
+      {/* Free Push Campaigns to Lock Screen */}
+      <section id="campaigns" className="border-b border-white/10 py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="grid items-center gap-10 lg:grid-cols-2">
+            {/* Lock Screen Visual Preview */}
+            <div className="order-2 rounded-[28px] border border-sky-400/25 bg-gradient-to-br from-[#131926] to-[#0B0D12] p-7 shadow-2xl lg:order-1">
+              <div className="mx-auto max-w-sm space-y-3 rounded-3xl border border-white/15 bg-[#080A0F] p-5">
+                <div className="text-center">
+                  <div className="text-xs text-slate-400">יום חמישי, 15:30</div>
+                  <div className="text-3xl font-black tracking-tight text-white">15:30</div>
+                </div>
+
+                <div className="mt-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+                  <div className="flex items-center justify-between text-xs text-slate-300">
+                    <div className="flex items-center gap-2 font-bold text-white">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-amber-400 text-[10px] font-black text-[#0B0D12]">
+                        ★
+                      </span>
+                      קפה הרצל · ComeBack
+                    </div>
+                    <span className="text-[11px] text-slate-400">עכשיו</span>
+                  </div>
+                  <p className="mt-2 text-sm leading-snug text-white">
+                    שעה שמחה עד 18:00! כל מי שמגיע היום עם הכרטיסייה מקבל מאפה ב-50% הנחה 🥐
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
+                  <div className="flex items-center justify-between text-[11px] text-slate-400">
+                    <span className="font-bold text-amber-300">קמפיין אוטומטי · קרוב למתנה</span>
+                    <span>לפני 10 דק׳</span>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-200">
+                    נשאר לך עוד ניקוב 1 בלבד לקבלת הקפה החינם שלך! מחכים לך היום.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Copy & Benefits */}
+            <div className="order-1 lg:order-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-400/10 px-3.5 py-1 text-xs font-bold text-sky-300">
+                <Bell className="h-3.5 w-3.5" />
+                0 ₪ עלות SMS · שיווק ישיר בחינם
+              </span>
+              <h2 className="mt-4 text-3xl font-black text-white sm:text-4xl">
+                קמפיינים חינמיים לכל הלקוחות — בלחיצת כפתור ישר למסך הנעילה
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-slate-300">
+                שכחו מתשלום על חבילות SMS יקרות שנזרקות לספאם. מדשבורד העסק שולחים הודעות ומבצעים{" "}
+                <span className="font-bold text-sky-300">לכל הלקוחות בחינם</span> — והם קופצים ישר
+                למסך הנעילה של האייפון והגלקסי.
+              </p>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {[
+                  {
+                    title: "שליחה לכל הלקוחות בקליק",
+                    desc: "כתבו הודעה קצרה, לחצו שלח — ותוך שניות כל מי ששמר כרטיס מקבל התראה.",
+                  },
+                  {
+                    title: "מילוי שעות וימים חלשים",
+                    desc: "שקט בעסק בצהריים? שלחו מבצע בזק לשעתיים הקרובות ותראו תנועה מיד.",
+                  },
+                  {
+                    title: "פילוח חכם לפי התנהגות",
+                    desc: "שלחו רק למי שלא ביקר 14+ יום, או למי שנמצא במרחק ניקוב אחד ממתנה.",
+                  },
+                  {
+                    title: "ללא עלות נוספת — לעולם",
+                    desc: "אין הגבלת הודעות ואין עלות להודעה. כל התראות ה-Push כלולות במנוי.",
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-2xl border border-white/10 bg-[#12151D] p-4"
+                  >
+                    <div className="flex items-center gap-2 text-sm font-bold text-white">
+                      <Zap className="h-4 w-4 text-sky-400" />
+                      {item.title}
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -466,7 +550,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
             {PLANS.map((plan) => (
               <div
                 key={plan.name}
@@ -476,16 +560,17 @@ export default function LandingPage() {
                     : "border-white/10 bg-[#12151D]"
                 }`}
               >
-                {plan.popular && (
+                {plan.badge && (
                   <span className="absolute -top-3 left-6 rounded-full bg-amber-400 px-3 py-0.5 text-xs font-extrabold text-[#0B0D12]">
-                    הכי פופולרי
+                    {plan.badge}
                   </span>
                 )}
                 <div>
                   <h3 className="text-xl font-extrabold text-white">{plan.name}</h3>
                   <p className="mt-1.5 text-sm text-slate-400">{plan.desc}</p>
-                  <div className="my-6 flex items-baseline gap-1.5">
+                  <div className="my-6 flex flex-wrap items-baseline gap-1.5">
                     <span className="text-4xl font-black text-white">{plan.price}</span>
+                    <span className="text-[11px] font-semibold text-slate-400">{plan.vatNote}</span>
                     <span className="text-sm text-slate-400">/ {plan.period}</span>
                   </div>
                   <ul className="space-y-3 text-sm text-slate-300">
