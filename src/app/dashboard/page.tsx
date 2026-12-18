@@ -6,14 +6,18 @@ import QRCode from "qrcode";
 import {
   Bell,
   Check,
+  Clock,
   Copy,
   Gift,
+  Lock,
   LogOut,
   MapPin,
+  MessageCircle,
   Palette,
   Plus,
   Printer,
   QrCode,
+  RefreshCw,
   Send,
   Shield,
   Trash2,
@@ -416,6 +420,70 @@ export default function DashboardPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#0B0D12] text-slate-400">
         טוען את לוח הבקרה...
+      </div>
+    );
+  }
+
+  if (business.status === "PENDING") {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#0B0D12] px-4 py-12 text-slate-100">
+        <div className="w-full max-w-lg space-y-6 rounded-3xl border border-amber-400/30 bg-[#12151D] p-8 text-center shadow-2xl">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300">
+            <Lock className="h-8 w-8" />
+          </div>
+
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
+              <Check className="h-3.5 w-3.5" />
+              ההסכם נחתם ונשמר בענן
+            </span>
+            <h1 className="text-2xl font-black text-white">החשבון ממתין לאישור המנהל</h1>
+            <p className="text-sm font-bold text-amber-300">{business.name}</p>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-[#0B0D12] p-5 text-right text-xs leading-relaxed text-slate-300">
+            <div className="mb-2 flex items-center gap-2 font-extrabold text-white">
+              <Clock className="h-4 w-4 text-amber-300" />
+              <span>מה קורה עכשיו?</span>
+            </div>
+            <p>
+              תודה שנרשמת ל-<strong>ComeBack</strong> וחתמת על ההסכם. כל האזורים במערכת — עיצוב
+              הכרטיס, פוסטר ה-QR, קמפיינים וסורק העובדים — נעולים כרגע וייפתחו אוטומטית מיד לאחר
+              אישור המנהל.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => loadDashboard()}
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-amber-400 px-5 py-3 text-xs font-extrabold text-[#0B0D12] transition hover:bg-amber-300"
+            >
+              <RefreshCw className="h-4 w-4" />
+              בדוק אם אושרתי
+            </button>
+            <a
+              href={`https://wa.me/972500000000?text=${encodeURIComponent(
+                `היי, נרשמנו וחתמנו על ההסכם עבור "${business.name}" — נשמח לאישור החשבון!`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3 text-xs font-extrabold text-white transition hover:bg-emerald-400"
+            >
+              <MessageCircle className="h-4 w-4" />
+              זירוז אישור בוואטסאפ
+            </a>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-400 hover:text-white"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            התנתק מהחשבון
+          </button>
+        </div>
       </div>
     );
   }
