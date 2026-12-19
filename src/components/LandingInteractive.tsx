@@ -495,26 +495,38 @@ export function InteractiveCardCustomizer() {
 export function RoiCalculator() {
   const [customers, setCustomers] = useState(15);
   const [avgSpend, setAvgSpend] = useState(50);
-  const monthlyRevenue = customers * avgSpend;
-  const netAfterSub = monthlyRevenue - 99;
-  const breakEven = avgSpend > 0 ? Math.max(1, Math.ceil(99 / avgSpend)) : 1;
+  const [visitsPerMonth, setVisitsPerMonth] = useState(2);
+  const monthlyRevenue = customers * avgSpend * visitsPerMonth;
+  const netAfterSub = monthlyRevenue - 165;
+  const perCustomerMonthly = avgSpend * visitsPerMonth;
+  const breakEven = perCustomerMonthly > 0 ? Math.max(1, Math.ceil(165 / perCustomerMonthly)) : 1;
 
   return (
-    <div className="mx-auto grid max-w-4xl items-center gap-8 rounded-3xl border border-white/10 bg-[#12151D] p-7 md:grid-cols-2 md:p-10">
+    <div className="mx-auto grid max-w-5xl items-center gap-8 rounded-3xl border-2 border-amber-400/50 bg-gradient-to-br from-[#171B26] via-[#12151D] to-[#0E131A] p-7 shadow-2xl shadow-amber-400/10 md:grid-cols-2 md:p-10">
       <div className="space-y-4">
-        <div className="inline-flex rounded-full bg-amber-400/15 px-3 py-1 text-xs font-bold text-amber-300">
-          מחשבון החזר השקעה
+        <div className="animate-wiggle inline-flex items-center gap-2 rounded-full border-2 border-amber-400 bg-amber-400/20 px-4 py-1.5 text-xs font-black text-amber-300 shadow-lg shadow-amber-400/20">
+          🔥 תשנו את זה בעצמכם! חשבו כמה העסק ירוויח
         </div>
-        <h3 className="text-3xl font-black text-white">כמה שווה לקוח שחוזר?</h3>
-        <p className="text-sm leading-relaxed text-slate-400">
-          הזינו את המספרים שלכם. זה חשבון פשוט, לא הבטחה באוויר.
+        <h3 className="text-3xl font-black text-white sm:text-4xl">כמה כסף זה יכול להכניס לכם?</h3>
+        <p className="text-sm leading-relaxed text-slate-300">
+          הזינו את המספרים של העסק שלכם וגלו כמה הכנסה נוספת תיכנס בכל חודש מלקוחות שחוזרים.
         </p>
-        <div className="text-xs font-bold text-emerald-300">
-          כבר {breakEven} לקוחות שחוזרים בחודש מכסים את המנוי!
+
+        <div className="rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4">
+          <div className="text-xs font-bold text-amber-200">מכפיל החזרה של הלקוח</div>
+          <div className="mt-1 text-lg font-black text-white">
+            כל לקוח חוזר בממוצע{" "}
+            <span className="text-2xl text-amber-300">{visitsPerMonth} פעמים</span> בחודש ={" "}
+            <span className="text-emerald-300">{perCustomerMonthly.toLocaleString("he-IL")} ₪</span> ללקוח!
+          </div>
+        </div>
+
+        <div className="text-sm font-extrabold text-emerald-300">
+          כבר {breakEven} לקוחות שחוזרים בחודש מכסים את כל המנוי!
         </div>
       </div>
 
-      <div className="space-y-4 rounded-2xl border border-white/10 bg-[#0B0D12] p-5">
+      <div className="space-y-4 rounded-2xl border border-white/15 bg-[#0B0D12] p-5 shadow-inner">
         <div>
           <label className="mb-1.5 block text-xs font-semibold text-slate-300">
             לקוחות שחוזרים בחודש בזכות תזכורות ומבצעים
@@ -524,30 +536,61 @@ export function RoiCalculator() {
             min={1}
             value={customers}
             onChange={(e) => setCustomers(Math.max(0, Number(e.target.value)))}
-            className="w-full rounded-xl border border-white/10 bg-[#12151D] px-4 py-2.5 text-center text-base font-bold text-white"
+            className="w-full rounded-xl border border-white/15 bg-[#12151D] px-4 py-2.5 text-center text-base font-bold text-white focus:border-amber-400 focus:outline-none"
           />
         </div>
 
         <div>
           <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-            קנייה ממוצעת, בשקלים
+            קנייה ממוצעת לביקור, בשקלים
           </label>
           <input
             type="number"
             min={1}
             value={avgSpend}
             onChange={(e) => setAvgSpend(Math.max(0, Number(e.target.value)))}
-            className="w-full rounded-xl border border-white/10 bg-[#12151D] px-4 py-2.5 text-center text-base font-bold text-white"
+            className="w-full rounded-xl border border-white/15 bg-[#12151D] px-4 py-2.5 text-center text-base font-bold text-white focus:border-amber-400 focus:outline-none"
           />
         </div>
 
-        <div className="rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-500/10 p-5 text-center">
-          <div className="text-xs text-slate-300">הכנסה חודשית נוספת מאותם לקוחות</div>
-          <div className="my-1 text-4xl font-black text-amber-300">
+        <div className="rounded-xl border border-amber-400/30 bg-amber-400/5 p-3">
+          <label className="mb-2 block text-xs font-extrabold text-amber-300">
+            כמה פעמים הלקוח חוזר בממוצע בחודש?
+          </label>
+          <div className="flex items-center gap-2">
+            {[1, 2, 3, 4].map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setVisitsPerMonth(v)}
+                className={`flex-1 cursor-pointer rounded-lg py-2 text-xs font-extrabold transition ${
+                  visitsPerMonth === v
+                    ? "bg-amber-400 text-[#0B0D12]"
+                    : "border border-white/10 bg-[#12151D] text-slate-300 hover:border-white/25"
+                }`}
+              >
+                {v}x
+              </button>
+            ))}
+            <input
+              type="number"
+              min={1}
+              max={30}
+              value={visitsPerMonth}
+              onChange={(e) => setVisitsPerMonth(Math.max(1, Number(e.target.value)))}
+              className="w-16 rounded-lg border border-amber-400/40 bg-[#12151D] px-2 py-2 text-center text-sm font-black text-amber-300 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-400/20 to-amber-500/10 p-5 text-center">
+          <div className="text-xs font-bold text-slate-200">הכנסה חודשית נוספת מאותם לקוחות</div>
+          <div className="my-1 text-4xl font-black text-amber-300 sm:text-5xl">
             {monthlyRevenue.toLocaleString("he-IL")} ₪
           </div>
-          <div className="text-xs text-slate-400">
-            רווח נטו אחרי 99 ₪ לחודש: {netAfterSub.toLocaleString("he-IL")} ₪
+          <div className="text-xs font-semibold text-emerald-300">
+            רווח נטו חודשי (אחרי 165 ₪ לחודש במסלול Premium):{" "}
+            <strong className="text-white">{netAfterSub.toLocaleString("he-IL")} ₪</strong>
           </div>
         </div>
       </div>
@@ -557,25 +600,36 @@ export function RoiCalculator() {
 
 export function PaperVsDigitalComparison() {
   const comebackItems = [
-    "בטלפון, תמיד איתם (Apple + Google Wallet)",
-    "רשימת לקוחות מלאה (שם + טלפון) ששייכת לעסק",
-    "הודעה מפולחת למסך הנעילה למי שלא הגיע או קרוב לפרס",
-    "מתנה אחרת בכל סיבוב (סיבוב 1, סיבוב 2...)",
-    "סורק עובדים ייעודי עם הרשאות ו-PIN",
-    "מעלים לוגו ומשנים עיצוב מתי שרוצים",
+    "תמיד מול העיניים — בארנק של אייפון ואנדרואיד (Apple + Google Wallet)",
+    "הצטרפות מהירה תוך 10 שניות בסריקת QR — בלי לעכב את התור",
+    "התראות Push חינמיות ישירות למסך הנעילה + התראת קרבה (Geofencing)",
+    "רשימת לקוחות מלאה (שם, טלפון ויום הולדת) ששייכת לעסק",
+    "בונוס ביקורת גוגל + חבר מביא חבר שמביאים לקוחות חדשים בחינם",
+    "מתנות משתנות לכל סיבוב + סורק עובדים ייעודי בלי חיבור לקופה",
   ];
   const paperItems = [
-    "הולך לאיבוד או נשאר בארנק בבית",
-    "אין לכם מושג מי הלקוחות שלכם",
-    "אי אפשר להזכיר שאתם קיימים",
-    "מי שהפסיק להגיע נעלם בשקט",
-    "אותה מתנה לכולם, תמיד",
-    "משלמים שוב ושוב על הדפסות",
+    "הולך לאיבוד, נקרע או נשאר בארנק בבית",
+    "אין לכם מושג מי הלקוחות שלכם או איך לפנות אליהם",
+    "אי אפשר לשלוח התראות או להזכיר שאתם קיימים",
+    "מי שהפסיק להגיע נעלם בשקט למתחרים",
+    "אותה מתנה קבועה לכולם, בלי גמישות",
+    "משלמים שוב ושוב על הדפסות ועיצובים",
+  ];
+  const clubItems = [
+    "הלקוח לא חשוף לכרטיסייה — שוכח שהוא חבר מועדון ולא רואה כמה נשאר למתנה",
+    "הצטרפות מסורבלת וארוכה בקופה — יוצרת פקק בתור ולקוחות מוותרים",
+    "אין התראות אמיתיות למסך הנעילה — רק הודעות SMS יקרות שנחסמות בספאם",
+    "דורש הורדת אפליקציה כבדה שאף לקוח לא רוצה להתקין, או חיבור יקר לקופה",
+    "אפס חשיפה ספונטנית — הכרטיס לא קופץ מעצמו כשהלקוח עובר ליד העסק",
+    "ניהול מסורבל, עלויות הקמה גבוהות וחוסר שליטה בעיצוב",
   ];
 
   return (
-    <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-      <div className="rounded-3xl border border-amber-400/40 bg-[#12151D] p-7">
+    <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-3">
+      <div className="relative rounded-3xl border-2 border-amber-400/60 bg-gradient-to-b from-amber-400/10 to-[#12151D] p-7 shadow-xl shadow-amber-400/5">
+        <span className="absolute -top-3 left-6 rounded-full bg-amber-400 px-3 py-0.5 text-xs font-extrabold text-[#0B0D12]">
+          הפתרון המנצח
+        </span>
         <div className="mb-5 text-xl font-black text-amber-300">ComeBack</div>
         <ul className="space-y-3.5 text-sm text-white">
           {comebackItems.map((item) => (
@@ -593,6 +647,18 @@ export function PaperVsDigitalComparison() {
           {paperItems.map((item) => (
             <li key={item} className="flex items-start gap-2.5 border-b border-white/10 pb-3 last:border-none last:pb-0">
               <X className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="rounded-3xl border border-red-400/20 bg-red-500/[0.03] p-7">
+        <div className="mb-5 text-xl font-extrabold text-slate-300">חבר מועדון רגיל / מיושן</div>
+        <ul className="space-y-3.5 text-sm text-slate-300/90">
+          {clubItems.map((item) => (
+            <li key={item} className="flex items-start gap-2.5 border-b border-white/10 pb-3 last:border-none last:pb-0">
+              <X className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
               <span>{item}</span>
             </li>
           ))}

@@ -219,13 +219,20 @@ export default function LandingPage() {
       </section>
 
       {/* Interactive Live Card Customizer + 4 Business Presets */}
-      <section id="customizer" className="border-b border-white/10 py-20">
+      <section
+        id="customizer"
+        className="border-b border-amber-400/20 bg-gradient-to-b from-amber-400/[0.04] via-transparent to-transparent py-20"
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto mb-12 max-w-2xl text-center">
+            <div className="animate-wiggle mb-4 inline-flex items-center gap-2 rounded-full border-2 border-amber-400 bg-amber-400/20 px-5 py-2 text-sm font-black text-amber-300 shadow-lg shadow-amber-400/20">
+              <Sparkles className="h-4 w-4 text-amber-300" />
+              תשנו את זה בעצמכם! נסו עכשיו בלייב 👇
+            </div>
             <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
               ראו איך הכרטיס של העסק שלכם ייראה בארנק
             </h2>
-            <p className="mt-3 text-slate-400">
+            <p className="mt-3 text-slate-300">
               בחרו סוג עסק, שנו שם ומתנה, וראו איך הניקובים מתמלאים עם אייקון מותאם לתחום שלכם.
             </p>
           </div>
@@ -262,13 +269,16 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Paper vs Digital Comparison */}
+      {/* Comparison: ComeBack vs Alternatives */}
       <section id="comparison" className="border-b border-white/10 py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto mb-10 max-w-2xl text-center">
             <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
-              מה כרטיסיית נייר לא יכולה לעשות
+              ComeBack לעומת אלטרנטיבות אחרות
             </h2>
+            <p className="mt-3 text-slate-400">
+              למה כרטיסיית נייר או מועדון לקוחות מיושן בקופה כבר לא מספיקים היום?
+            </p>
           </div>
           <PaperVsDigitalComparison />
         </div>
@@ -368,6 +378,27 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Mid-page CTA to Pricing */}
+      <section className="border-b border-white/10 bg-gradient-to-r from-amber-400/10 via-[#141720] to-emerald-500/10 py-14">
+        <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-6 px-4 text-center sm:flex-row sm:px-6 sm:text-right">
+          <div>
+            <h3 className="text-2xl font-black text-white sm:text-3xl">
+              רוצים להפוך כל לקוח ללקוח חוזר?
+            </h3>
+            <p className="mt-1.5 text-sm text-slate-300">
+              בחרו את המסלול המתאים לעסק שלכם והתחילו תוך דקות.
+            </p>
+          </div>
+          <a
+            href="#pricing"
+            className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-amber-400 px-8 py-4 text-base font-extrabold text-[#0B0D12] shadow-lg shadow-amber-400/20 transition hover:bg-amber-300"
+          >
+            התחילו עכשיו
+            <ArrowLeft className="h-5 w-5" />
+          </a>
         </div>
       </section>
 
