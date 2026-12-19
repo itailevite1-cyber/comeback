@@ -27,6 +27,18 @@ export async function POST(req: Request) {
       });
     }
 
+    if (body.referralEnabled !== undefined || body.birthdayMessage !== undefined) {
+      await prisma.business.update({
+        where: { id: session.businessId },
+        data: {
+          ...(body.referralEnabled !== undefined ? { referralEnabled: Boolean(body.referralEnabled) } : {}),
+          ...(body.birthdayMessage !== undefined
+            ? { birthdayMessage: body.birthdayMessage ? String(body.birthdayMessage).trim() : null }
+            : {}),
+        },
+      });
+    }
+
     if (
       body.address !== undefined ||
       body.latitude !== undefined ||

@@ -36,6 +36,7 @@ enum CampaignSegment {
   ALL
   INACTIVE_DAYS
   CLOSE_TO_REWARD
+  BIRTHDAY_MONTH
 }
 
 model Business {
@@ -57,9 +58,11 @@ model Business {
   address           String?
   latitude        Float?
   longitude       Float?
-  geofenceMessage String?
-  googleReviewUrl String?
-  createdAt       DateTime       @default(now())
+  geofenceMessage   String?
+  googleReviewUrl   String?
+  referralEnabled   Boolean        @default(true)
+  birthdayMessage   String?
+  createdAt         DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
   branches     Branch[]
@@ -146,6 +149,8 @@ model Customer {
   fullName   String
   phone      String
   email      String?
+  birthMonth Int?
+  birthDay   Int?
   createdAt  DateTime @default(now())
 
   business     Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
@@ -167,6 +172,9 @@ model WalletPass {
   googleObjectId   String?
   lastPromoMessage   String?
   reviewBonusClaimed Boolean  @default(false)
+  referredBySerial   String?
+  referralRewarded   Boolean  @default(false)
+  referralCount      Int      @default(0)
   lastVisitAt        DateTime @default(now())
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt

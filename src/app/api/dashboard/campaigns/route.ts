@@ -4,7 +4,7 @@ import { getSession } from '@/lib/auth';
 import { isAppleWalletConfigured, pushApplePassUpdates } from '@/lib/wallet/apple';
 import { isGoogleWalletConfigured, sendGooglePushMessage } from '@/lib/wallet/google';
 
-type SegmentType = 'ALL' | 'INACTIVE_DAYS' | 'CLOSE_TO_REWARD';
+type SegmentType = 'ALL' | 'INACTIVE_DAYS' | 'CLOSE_TO_REWARD' | 'BIRTHDAY_MONTH';
 
 export async function POST(req: Request) {
   const session = await getSession();
@@ -14,7 +14,9 @@ export async function POST(req: Request) {
 
   const body = await req.json();
   const segment: SegmentType =
-    body.segment === 'INACTIVE_DAYS' || body.segment === 'CLOSE_TO_REWARD'
+    body.segment === 'INACTIVE_DAYS' ||
+    body.segment === 'CLOSE_TO_REWARD' ||
+    body.segment === 'BIRTHDAY_MONTH'
       ? body.segment
       : 'ALL';
   const filterDays = Math.max(1, Number(body.filterDays || 14));
@@ -40,10 +42,14 @@ export async function POST(req: Request) {
   const program = business.programs[0];
   const passes = await prisma.walletPass.findMany({
     where: { businessId: session.businessId, programId: program.id },
-    include: { appleRegistrations: true },
+    include: {
+      appleRegistrations: true,
+      customer: { select: { birthMonth: true, birthDay: true } },
+    },
   });
 
   const now = Date.now();
+  const currentMonth = new Date().getMonth() + 1;
   const matched = passes.filter((p) => {
     if (segment === 'INACTIVE_DAYS') {
       const daysSince = (now - p.lastVisitAt.getTime()) / (1000 * 60 * 60 * 24);
@@ -52,6 +58,9 @@ export async function POST(req: Request) {
     if (segment === 'CLOSE_TO_REWARD') {
       const remaining = program.targetCount - p.currentBalance;
       return remaining > 0 && remaining <= filterRemainingStamps;
+    }
+    if (segment === 'BIRTHDAY_MONTH') {
+      return p.customer.birthMonth === currentMonth;
     }
     return true;
   });

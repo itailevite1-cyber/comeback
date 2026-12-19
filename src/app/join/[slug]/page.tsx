@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Gift, Phone, Sparkles, User } from "lucide-react";
+import { Cake, Gift, Phone, Sparkles, User, Users } from "lucide-react";
 
 interface JoinInfo {
   business: { id: string; name: string; slug: string };
@@ -21,10 +21,18 @@ export default function CustomerJoinPage() {
   const [info, setInfo] = useState<JoinInfo | null>(null);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [birthMonth, setBirthMonth] = useState("");
+  const [birthDay, setBirthDay] = useState("");
+  const [refCode, setRefCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      const ref = sp.get("ref") || "";
+      if (ref) setRefCode(ref.trim().toUpperCase());
+    }
     fetch(`/api/join/${params.slug}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(setInfo)
@@ -38,7 +46,13 @@ export default function CustomerJoinPage() {
     const res = await fetch(`/api/join/${params.slug}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fullName, phone }),
+      body: JSON.stringify({
+        fullName,
+        phone,
+        birthMonth: birthMonth ? Number(birthMonth) : null,
+        birthDay: birthDay ? Number(birthDay) : null,
+        ref: refCode || null,
+      }),
     });
     const data = await res.json();
     setLoading(false);
@@ -104,6 +118,12 @@ export default function CustomerJoinPage() {
           <div className="text-center">
             <h2 className="text-lg font-extrabold text-white">הצטרפות מהירה ב-10 שניות</h2>
             <p className="text-xs text-slate-400">ללא הורדת אפליקציה — הכרטיס נשמר ישירות בארנק</p>
+            {refCode && (
+              <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300">
+                <Users className="h-3.5 w-3.5" />
+                הוזמנת על ידי חבר! הצטרפותך תעניק לו +1 ניקוב מתנה
+              </div>
+            )}
           </div>
 
           <div>
@@ -134,6 +154,52 @@ export default function CustomerJoinPage() {
                 dir="ltr"
                 className="w-full rounded-xl border border-white/10 bg-[#0B0D12] py-2.5 pr-10 pl-3.5 text-sm text-white focus:border-amber-400 focus:outline-none"
               />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-300">
+              <Cake className="h-3.5 w-3.5 text-amber-300" />
+              תאריך יום הולדת (לקבלת מתנה ביום ההולדת · אופציונלי)
+            </label>
+            <div className="grid grid-cols-2 gap-2.5">
+              <select
+                value={birthDay}
+                onChange={(e) => setBirthDay(e.target.value)}
+                className="rounded-xl border border-white/10 bg-[#0B0D12] px-3 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+              >
+                <option value="">יום</option>
+                {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={birthMonth}
+                onChange={(e) => setBirthMonth(e.target.value)}
+                className="rounded-xl border border-white/10 bg-[#0B0D12] px-3 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+              >
+                <option value="">חודש</option>
+                {[
+                  "ינואר",
+                  "פברואר",
+                  "מרץ",
+                  "אפריל",
+                  "מאי",
+                  "יוני",
+                  "יולי",
+                  "אוגוסט",
+                  "ספטמבר",
+                  "אוקטובר",
+                  "נובמבר",
+                  "דצמבר",
+                ].map((mName, idx) => (
+                  <option key={idx + 1} value={idx + 1}>
+                    {idx + 1} - {mName}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

@@ -60,24 +60,21 @@ const BENEFITS = [
 
 const PLANS = [
   {
-    name: "Pro · חודשי",
-    price: "300 ₪",
+    name: "Basic · חודשי",
+    price: "290 ₪",
     vatNote: "+ מע״מ",
     period: "לחודש",
     badge: null as string | null,
-    desc: "החבילה המלאה בגמישות חודשית — כל הכלים להגדלת מכירות והחזרת לקוחות.",
+    desc: "המסלול החודשי הגמיש — כרטיס מועדון דיגיטלי מלא לניהול ניקובים ולקוחות חוזרים.",
     features: [
-      "לקוחות, ניקובים ומחזורי מתנות ללא הגבלה",
-      "כרטיס ממותג מלא ל-Apple Wallet ו-Google Wallet",
+      "כרטיס מועדון ממותג ל-Apple Wallet ו-Google Wallet",
+      "לקוחות וניקובים ללא הגבלה",
       "העלאת לוגו + בחירת צבעים ואייקוני ניקוב לעסק",
-      "בונוס ביקורת גוגל (+1 ניקוב מתנה) להקפצת הדירוג",
-      "התראות קרבה לעסק (Geofencing) ישירות למסך הנעילה",
-      "התראות Push מפולחות חינם (לא ביקר / קרוב למתנה)",
-      "חישוב הכנסות אוטומטי בש״ח + דשבורד אנליטיקס מלא",
-      "פוסטר QR מעוצב להדפסה עם כותרת מותאמת אישית",
-      "סורק עובדים מאובטח (קוד PIN 4 ספרות) + CRM לקוחות",
+      "פוסטר QR להדפסה לדלפק העסק",
+      "סורק עובדים מאובטח (קוד PIN 4 ספרות · עד 3 עובדים)",
+      "חישוב הכנסות אוטומטי בש״ח + CRM לקוחות",
     ],
-    cta: "התחל במסלול Pro",
+    cta: "התחל במסלול Basic",
     popular: false,
   },
   {
@@ -85,14 +82,20 @@ const PLANS = [
     price: "990 ₪",
     vatNote: "+ מע״מ",
     period: "לחצי שנה (רק 165 ₪ לחודש)",
-    badge: "חיסכון של 810 ₪ · הכי משתלם",
-    desc: "6 חודשים מלאים במחיר מוזל במיוחד + ליווי ועיצוב אישי מאיתנו.",
+    badge: "חיסכון של 750 ₪ · הכי משתלם",
+    desc: "כל מנועי הצמיחה, ההתראות והאוטומציות + הקמה וליווי אישי במחיר מוזל.",
     features: [
-      "כל מה שכלול במסלול Pro — ללא שום הגבלה",
-      "חיסכון של 45% (165 ₪ לחודש במקום 300 ₪)",
+      "כל מה שכלול במסלול Basic — ללא שום הגבלה",
+      "חיסכון של 43% (165 ₪ לחודש במקום 290 ₪)",
+      "בונוס ביקורת גוגל (+1 ניקוב מתנה) להקפצת הדירוג ב-Maps",
+      "חבר מביא חבר (+1 ניקוב מתנה) — שיווק מפה לאוזן בוואטסאפ",
+      "מועדון יום הולדת — פילוח ושליחת הטבות לחוגגים החודש",
+      "התראות קרבה לעסק (Geofencing) ישירות למסך הנעילה",
+      "קמפיינים והתראות Push מפולחות חינם (לא ביקר / קרוב למתנה)",
+      "מתנות משתנות לסיבובים הבאים (סיבוב 1, 2, 3+)",
       "עיצוב והקמת מועדון הלקוחות מאפס על ידי הצוות שלנו",
-      "הגדרת Geofencing, ביקורות גוגל וסיבובי מתנות אישית",
-      "עובדים וסורקים ללא הגבלה",
+      "עובדים וסורקים ללא הגבלה + כותרת מותאמת לפוסטר QR",
+      "כל הפיצ'רים והשדרוגים העתידיים כלולים אוטומטית",
       "תמיכה אישית ישירה בוואטסאפ ועדיפות מלאה",
     ],
     cta: "בחר במסלול Premium",
@@ -196,7 +199,7 @@ export default function LandingPage() {
             <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-xs text-slate-400">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                החל מ-99 ₪ לחודש, בלי דמי הקמה
+                בלי דמי הקמה ובלי התחייבות
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400" />
@@ -459,6 +462,103 @@ export default function LandingPage() {
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Deep Dive: Retention, Birthday Club & Word-of-Mouth Referral */}
+      <section id="retention-word-of-mouth" className="border-b border-white/10 py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto mb-12 max-w-3xl text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-1 text-xs font-bold text-emerald-300">
+              <TrendingUp className="h-3.5 w-3.5" />
+              הכלכלה האמיתית של העסק
+            </span>
+            <h2 className="mt-4 text-3xl font-black text-white sm:text-4xl">
+              למה שימור לקוחות ו&quot;פה לאוזן&quot; שווים פי 5 מפרסום ממומן?
+            </h2>
+            <p className="mt-3 text-base text-slate-300">
+              רוב העסקים שורפים אלפי שקלים בחודש על קמפיינים כדי להביא לקוחות חדשים — ושוכחים מהלקוחות שכבר קנו אצלם.
+              עם ComeBack, כל לקוח הופך גם ללקוח חוזר וגם למשווק שמביא חברים.
+            </p>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* Retention + Birthday Club */}
+            <div className="rounded-[28px] border border-amber-400/25 bg-gradient-to-br from-[#161922] to-[#0E1118] p-7">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-xl bg-amber-400/15 px-3 py-1.5 text-xs font-extrabold text-amber-300">
+                <Sparkles className="h-4 w-4" />
+                שימור לקוחות + מועדון יום הולדת
+              </div>
+              <h3 className="text-xl font-black text-white">
+                להביא לקוח חדש עולה פי 5–7 יותר מלשמור על לקוח קיים
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                לקוח שכבר מכיר אתכם קונה מהר יותר, מוציא בממוצע יותר בכל ביקור, ומגיע בתדירות גבוהה יותר —
+                בתנאי שתישארו לו בראש.
+              </p>
+              <ul className="mt-5 space-y-3 text-xs leading-relaxed text-slate-300">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                  <span>
+                    <strong className="text-white">מועדון יום הולדת אוטומטי:</strong> בהצטרפות הלקוח מזין תאריך יום הולדת —
+                    ומקבל התראת הטבה אישית בחודש יום ההולדת ישירות למסך הנעילה.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                  <span>
+                    <strong className="text-white">עצירת נטישת לקוחות:</strong> לקוח שלא ביקר 14 או 30 יום מקבל
+                    תזכורת אישית וחוזר לעסק במקום ללכת למתחרה.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                  <span>
+                    <strong className="text-white">קפיצה של 25%–40% במחזור:</strong> מספיק שכל לקוח קיים יגיע
+                    פעם אחת נוספת בחודש כדי להכפיל את הרווח הנקי.
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Word-of-Mouth Referral */}
+            <div className="rounded-[28px] border border-emerald-400/25 bg-gradient-to-br from-[#121D1A] to-[#0B0D12] p-7">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-xl bg-emerald-500/15 px-3 py-1.5 text-xs font-extrabold text-emerald-300">
+                <Users className="h-4 w-4" />
+                שיווק מפה לאוזן · חבר מביא חבר
+              </div>
+              <h3 className="text-xl font-black text-white">
+                המלצה מחבר ממירה פי 10 מכל מודעה באינסטגרם — ובחינם
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                אנשים סומכים על חברים שלהם יותר מכל פרסומת. הפכנו את ההמלצה למשחק מתגמל שעובד בלחיצת כפתור
+                מתוך כרטיס המועדון של הלקוח.
+              </p>
+              <ul className="mt-5 space-y-3 text-xs leading-relaxed text-slate-300">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <span>
+                    <strong className="text-white">קישור הזמנה אישי בוואטסאפ:</strong> בתוך הכרטיסייה יש כפתור
+                    &quot;שלח לחבר וקבל +1 ניקוב מתנה&quot;.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <span>
+                    <strong className="text-white">תגמול אוטומטי בזמן אמת:</strong> ברגע שהחבר מצטרף דרך הקישור,
+                    הממליץ מקבל אוטומטית +1 ניקוב לכרטיס שלו בארנק.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <span>
+                    <strong className="text-white">צמיחה ויראלית ב-0 ₪ עלות פרסום:</strong> כל לקוח מרוצה מביא
+                    עוד 1–3 חברים חדשים שהופכים בעצמם לחברי מועדון קבועים.
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
         </div>

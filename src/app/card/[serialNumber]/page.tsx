@@ -6,6 +6,7 @@ import { WalletButtons } from "@/components/WalletButtons";
 import { StampGlyph } from "@/components/StampIconDisplay";
 import { CardAutoRefresh } from "@/components/CardAutoRefresh";
 import { GoogleReviewBonus } from "@/components/GoogleReviewBonus";
+import { ReferralShareBox } from "@/components/ReferralShareBox";
 import { Gift } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -119,6 +120,16 @@ export default async function CustomerCardPage({
             serialNumber={pass.serialNumber}
             reviewUrl={pass.business.googleReviewUrl}
             alreadyClaimed={pass.reviewBonusClaimed}
+          />
+        )}
+
+        {/* Word-of-Mouth Referral Share */}
+        {pass.business.referralEnabled && (
+          <ReferralShareBox
+            businessName={pass.business.name}
+            slug={pass.business.slug}
+            serialNumber={pass.serialNumber}
+            referralCount={pass.referralCount}
           />
         )}
       </div>

@@ -55,11 +55,14 @@ interface CustomerRow {
   id: string;
   fullName: string;
   phone: string;
+  birthMonth?: number | null;
+  birthDay?: number | null;
   createdAt: string;
   walletPasses: {
     serialNumber: string;
     currentBalance: number;
     totalRedeemed: number;
+    referralCount?: number;
     lastVisitAt: string;
   }[];
 }
@@ -90,6 +93,8 @@ interface BusinessData {
   longitude?: number | null;
   geofenceMessage?: string | null;
   googleReviewUrl?: string | null;
+  referralEnabled?: boolean;
+  birthdayMessage?: string | null;
   programs: {
     id: string;
     name: string;
@@ -111,7 +116,9 @@ export default function DashboardPage() {
   const [copied, setCopied] = useState(false);
 
   // Campaign state
-  const [segment, setSegment] = useState<"ALL" | "INACTIVE_DAYS" | "CLOSE_TO_REWARD">("INACTIVE_DAYS");
+  const [segment, setSegment] = useState<
+    "ALL" | "INACTIVE_DAYS" | "CLOSE_TO_REWARD" | "BIRTHDAY_MONTH"
+  >("INACTIVE_DAYS");
   const [filterDays, setFilterDays] = useState(14);
   const [filterRemaining, setFilterRemaining] = useState(2);
   const [campaignMsg, setCampaignMsg] = useState("");
@@ -1044,7 +1051,7 @@ export default function DashboardPage() {
           </div>
 
           <form onSubmit={handleSendCampaign} className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <button
                 type="button"
                 onClick={() => setSegment("INACTIVE_DAYS")}
@@ -1096,6 +1103,19 @@ export default function DashboardPage() {
                     <span>ניקובים</span>
                   </div>
                 )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSegment("BIRTHDAY_MONTH")}
+                className={`cursor-pointer rounded-2xl border p-3.5 text-right text-xs font-semibold ${
+                  segment === "BIRTHDAY_MONTH"
+                    ? "border-amber-400 bg-amber-400/10 text-white"
+                    : "border-white/10 bg-[#0B0D12] text-slate-400"
+                }`}
+              >
+                <div>חוגגי יום הולדת החודש 🎂</div>
+                <div className="mt-1 text-[11px] text-slate-500">שליחת הטבת יום הולדת</div>
               </button>
 
               <button
@@ -1240,6 +1260,60 @@ export default function DashboardPage() {
           {reviewFeedback && (
             <div className="mt-2.5 text-xs font-semibold text-emerald-300">{reviewFeedback}</div>
           )}
+        </section>
+
+        {/* Referral & Birthday Club Summary */}
+        <section className="rounded-3xl border border-white/10 bg-[#12151D] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-extrabold text-white">
+                חבר מביא חבר ומועדון יום הולדת 🎂
+              </h2>
+              <p className="text-xs text-slate-400">
+                כל לקוח יכול לשתף קישור אישי בוואטסאפ ולקבל +1 ניקוב כשחבר מצטרף, ולקוחות מוסיפים תאריך יום הולדת בהצטרפות.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                await fetch("/api/dashboard/settings", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ referralEnabled: !business.referralEnabled }),
+                });
+                await loadDashboard();
+              }}
+              className={`cursor-pointer rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+                business.referralEnabled
+                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+                  : "bg-white/5 text-slate-400 border border-white/10"
+              }`}
+            >
+              {business.referralEnabled ? "חבר מביא חבר פעיל ✓" : "חבר מביא חבר כבוי"}
+            </button>
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border border-white/10 bg-[#0B0D12] p-4">
+              <div className="text-xs text-slate-400">לקוחות שהצטרפו מחבר מביא חבר</div>
+              <div className="mt-1 text-2xl font-black text-emerald-400">
+                {business.customers.reduce(
+                  (sum, c) => sum + (c.walletPasses[0]?.referralCount || 0),
+                  0
+                )}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-[#0B0D12] p-4">
+              <div className="text-xs text-slate-400">חוגגים יום הולדת החודש</div>
+              <div className="mt-1 text-2xl font-black text-amber-300">
+                {
+                  business.customers.filter(
+                    (c) => c.birthMonth === new Date().getMonth() + 1
+                  ).length
+                }
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* Customers & Staff Grid */}
