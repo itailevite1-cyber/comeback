@@ -95,6 +95,9 @@ interface BusinessData {
   googleReviewUrl?: string | null;
   referralEnabled?: boolean;
   birthdayMessage?: string | null;
+  autoReengageEnabled?: boolean;
+  autoReengageDays?: number;
+  autoReengageMessage?: string | null;
   programs: {
     id: string;
     name: string;
@@ -149,6 +152,10 @@ export default function DashboardPage() {
   const [geoFeedback, setGeoFeedback] = useState<string | null>(null);
   const [googleReviewUrl, setGoogleReviewUrl] = useState("");
   const [reviewFeedback, setReviewFeedback] = useState<string | null>(null);
+  const [autoReengageEnabled, setAutoReengageEnabled] = useState(true);
+  const [autoReengageDays, setAutoReengageDays] = useState(14);
+  const [autoReengageMessage, setAutoReengageMessage] = useState("");
+  const [autoReengageFeedback, setAutoReengageFeedback] = useState<string | null>(null);
 
   // Logo & Reward Cycles state
   const [uploadingLogo, setUploadingLogo] = useState(false);
@@ -180,6 +187,12 @@ export default function DashboardPage() {
         data.business.geofenceMessage || `${data.business.name} ממש קרוב אליך! היכנס לצבור ניקוב`
       );
       setGoogleReviewUrl(data.business.googleReviewUrl || "");
+      setAutoReengageEnabled(data.business.autoReengageEnabled ?? true);
+      setAutoReengageDays(data.business.autoReengageDays || 14);
+      setAutoReengageMessage(
+        data.business.autoReengageMessage ||
+          `התגעגענו! עברו כבר כמה ימים מהביקור האחרון שלך ב-${data.business.name} — מחכה לך פינוק בהצגת הכרטיס!`
+      );
     }
     const prog = data.business?.programs?.[0];
     if (prog) {
@@ -460,26 +473,26 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <button
-              type="button"
-              onClick={() => loadDashboard()}
-              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-amber-400 px-5 py-3 text-xs font-extrabold text-[#0B0D12] transition hover:bg-amber-300"
-            >
-              <RefreshCw className="h-4 w-4" />
-              בדוק אם אושרתי
-            </button>
+          <div className="flex flex-col items-center gap-3">
             <a
-              href={`https://wa.me/972500000000?text=${encodeURIComponent(
-                `היי, נרשמנו וחתמנו על ההסכם עבור "${business.name}" — נשמח לאישור החשבון!`
+              href={`https://wa.me/972543479599?text=${encodeURIComponent(
+                `היי, אשמח שתזרז את הבקשה ותאשר לי את החשבון עבור "${business.name}"!`
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3 text-xs font-extrabold text-white transition hover:bg-emerald-400"
+              className="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-emerald-500 px-6 py-4 text-base font-black text-white shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400"
             >
-              <MessageCircle className="h-4 w-4" />
-              זירוז אישור בוואטסאפ
+              <MessageCircle className="h-5 w-5" />
+              תזרז את הבקשה בוואטסאפ
             </a>
+            <button
+              type="button"
+              onClick={() => loadDashboard()}
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-5 py-2 text-xs font-bold text-[#0B0D12] transition hover:bg-amber-300"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              בדוק אם אושרתי
+            </button>
           </div>
 
           <button
@@ -1314,6 +1327,96 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Automatic Re-engagement for Inactive Customers */}
+        <section className="rounded-3xl border border-emerald-400/25 bg-[#12151D] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-extrabold text-white">
+                התראה אוטומטית ללקוחות שלא חזרו 🔄
+              </h2>
+              <p className="text-xs text-slate-400">
+                המערכת בודקת מדי יום ושולחת אוטומטית התראת Push למסך הנעילה לכל לקוח שלא ביקר מעל X ימים (פעם אחת לכל מחזור אי-ביקור).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                const next = !autoReengageEnabled;
+                setAutoReengageEnabled(next);
+                await fetch("/api/dashboard/settings", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ autoReengageEnabled: next }),
+                });
+                await loadDashboard();
+              }}
+              className={`cursor-pointer rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+                autoReengageEnabled
+                  ? "border border-emerald-400/40 bg-emerald-500/20 text-emerald-300"
+                  : "border border-white/10 bg-white/5 text-slate-400"
+              }`}
+            >
+              {autoReengageEnabled ? "אוטומציה פעילה ✓" : "אוטומציה כבויה"}
+            </button>
+          </div>
+
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setAutoReengageFeedback(null);
+              const res = await fetch("/api/dashboard/settings", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  autoReengageEnabled,
+                  autoReengageDays,
+                  autoReengageMessage,
+                }),
+              });
+              if (res.ok) {
+                setAutoReengageFeedback("הגדרות ההתראה האוטומטית נשמרו בהצלחה!");
+                await loadDashboard();
+              }
+            }}
+            className="mt-4 grid gap-3 sm:grid-cols-4"
+          >
+            <div>
+              <label className="mb-1 block text-xs text-slate-400">שלח אוטומטית אחרי (ימים)</label>
+              <input
+                type="number"
+                min={1}
+                max={365}
+                value={autoReengageDays}
+                onChange={(e) => setAutoReengageDays(Number(e.target.value))}
+                className="w-full rounded-xl border border-white/10 bg-[#0B0D12] px-3 py-2.5 text-center text-sm font-bold text-white"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs text-slate-400">הודעת התזכורת האוטומטית</label>
+              <input
+                type="text"
+                required
+                value={autoReengageMessage}
+                onChange={(e) => setAutoReengageMessage(e.target.value)}
+                className="w-full rounded-xl border border-white/10 bg-[#0B0D12] px-3.5 py-2.5 text-sm text-white"
+              />
+            </div>
+            <div className="flex items-end">
+              <button
+                type="submit"
+                className="w-full cursor-pointer rounded-xl bg-amber-400 py-2.5 text-xs font-extrabold text-[#0B0D12] hover:bg-amber-300"
+              >
+                שמור אוטומציה
+              </button>
+            </div>
+          </form>
+          {autoReengageFeedback && (
+            <div className="mt-2.5 text-xs font-semibold text-emerald-300">
+              {autoReengageFeedback}
+            </div>
+          )}
         </section>
 
         {/* Customers & Staff Grid */}

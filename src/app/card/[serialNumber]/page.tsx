@@ -118,6 +118,7 @@ export default async function CustomerCardPage({
         {pass.business.googleReviewUrl && !pass.reviewBonusClaimed && (
           <GoogleReviewBonus
             serialNumber={pass.serialNumber}
+            businessName={pass.business.name}
             reviewUrl={pass.business.googleReviewUrl}
             alreadyClaimed={pass.reviewBonusClaimed}
           />

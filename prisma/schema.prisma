@@ -60,9 +60,12 @@ model Business {
   longitude       Float?
   geofenceMessage   String?
   googleReviewUrl   String?
-  referralEnabled   Boolean        @default(true)
-  birthdayMessage   String?
-  createdAt         DateTime       @default(now())
+  referralEnabled     Boolean        @default(true)
+  birthdayMessage     String?
+  autoReengageEnabled Boolean        @default(true)
+  autoReengageDays    Int            @default(14)
+  autoReengageMessage String?
+  createdAt           DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
   branches     Branch[]
@@ -173,10 +176,11 @@ model WalletPass {
   lastPromoMessage   String?
   reviewBonusClaimed Boolean  @default(false)
   referredBySerial   String?
-  referralRewarded   Boolean  @default(false)
-  referralCount      Int      @default(0)
-  lastVisitAt        DateTime @default(now())
-  createdAt        DateTime @default(now())
+  referralRewarded   Boolean   @default(false)
+  referralCount      Int       @default(0)
+  lastVisitAt        DateTime  @default(now())
+  lastAutoReengageAt DateTime?
+  createdAt          DateTime  @default(now())
   updatedAt        DateTime @updatedAt
 
   business           Business                  @relation(fields: [businessId], references: [id], onDelete: Cascade)

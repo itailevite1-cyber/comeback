@@ -75,6 +75,7 @@ const PLANS = [
       "חישוב הכנסות אוטומטי בש״ח + CRM לקוחות",
     ],
     cta: "התחל במסלול Basic",
+    whatsappText: "היי אני רוצה מסלול basic איך מתחילים?",
     popular: false,
   },
   {
@@ -99,6 +100,7 @@ const PLANS = [
       "תמיכה אישית ישירה בוואטסאפ ועדיפות מלאה",
     ],
     cta: "בחר במסלול Premium",
+    whatsappText: "היי אני רוצה מסלול Premium איך מתחילים?",
     popular: true,
   },
 ];
@@ -714,8 +716,10 @@ export default function LandingPage() {
                   </ul>
                 </div>
 
-                <Link
-                  href="/signup"
+                <a
+                  href={`https://wa.me/972543479599?text=${encodeURIComponent(plan.whatsappText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={`mt-8 block rounded-2xl py-3 text-center text-sm font-bold transition ${
                     plan.popular
                       ? "bg-amber-400 text-[#0B0D12] hover:bg-amber-300"
@@ -723,7 +727,7 @@ export default function LandingPage() {
                   }`}
                 >
                   {plan.cta}
-                </Link>
+                </a>
               </div>
             ))}
           </div>
@@ -798,7 +802,7 @@ export default function LandingPage() {
 
       {/* Floating WhatsApp CTA */}
       <a
-        href="https://wa.me/972500000000?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A2%D7%9C%20ComeBack"
+        href="https://wa.me/972543479599?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A2%D7%9C%20ComeBack"
         target="_blank"
         rel="noopener noreferrer"
         className="fixed bottom-5 left-5 z-50 inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-3 text-sm font-bold text-white shadow-xl shadow-emerald-500/25 transition hover:bg-emerald-400"

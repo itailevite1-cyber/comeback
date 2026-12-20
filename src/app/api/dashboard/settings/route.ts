@@ -40,6 +40,31 @@ export async function POST(req: Request) {
     }
 
     if (
+      body.autoReengageEnabled !== undefined ||
+      body.autoReengageDays !== undefined ||
+      body.autoReengageMessage !== undefined
+    ) {
+      await prisma.business.update({
+        where: { id: session.businessId },
+        data: {
+          ...(body.autoReengageEnabled !== undefined
+            ? { autoReengageEnabled: Boolean(body.autoReengageEnabled) }
+            : {}),
+          ...(body.autoReengageDays !== undefined
+            ? { autoReengageDays: Math.max(1, Math.min(365, Number(body.autoReengageDays || 14))) }
+            : {}),
+          ...(body.autoReengageMessage !== undefined
+            ? {
+                autoReengageMessage: body.autoReengageMessage
+                  ? String(body.autoReengageMessage).trim()
+                  : null,
+              }
+            : {}),
+        },
+      });
+    }
+
+    if (
       body.address !== undefined ||
       body.latitude !== undefined ||
       body.longitude !== undefined ||
